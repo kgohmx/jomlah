@@ -1,4 +1,4 @@
-﻿"use strict";
+"use strict";
 const byId = id => document.getElementById(id);
 const query = byId("query"), locate = byId("locate"), statusLine = byId("status");
 const results = byId("results"), matches = byId("matches");
@@ -9,6 +9,45 @@ function add(parent, tag, text) {
   node.textContent = text;
   parent.append(node);
   return node;
+}
+
+let map, highlight;
+
+function focusStop(stop) {
+  if (!map) return;
+  const point = [stop.lat, stop.lon];
+  if (!map.getBounds().contains(point) || map.getZoom() < 16) {
+    map.setView(point, Math.max(map.getZoom(), 16), {animate:false});
+  }
+  highlight = L.circleMarker(point, {
+    radius:12, color:"#b43a00", weight:4, fill:false, interactive:false
+  }).addTo(map);
+}
+
+function selectStop(stop) {
+  reset("Selected stop");
+  query.value = titleFor(stop);
+  selected = [{stop, title:titleFor(stop)}];
+  focusStop(stop);
+  render();
+  byId("map-panel").scrollIntoView({block:"start"});
+}
+
+function initMap() {
+  if (!window.L) return;
+  byId("map-panel").hidden = false;
+  map = L.map("stop-map", {preferCanvas:true, maxZoom:19}).setView([1.46352,103.76496], 16);
+  L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png", {
+    maxZoom:19,
+    attribution:'&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'
+  }).addTo(map);
+  for (const stop of feed.stops) {
+    const label = document.createElement("span");
+    label.textContent = titleFor(stop);
+    L.circleMarker([stop.lat, stop.lon], {
+      radius:8, weight:2, color:"#fff", fillColor:"#0756ad", fillOpacity:1
+    }).addTo(map).bindTooltip(label).on("click", () => selectStop(stop));
+  }
 }
 
 function render() {
@@ -38,7 +77,7 @@ function render() {
       }
       const row = add(results, "article", "");
       const [number, destination] = route.split(" · ");
-      vehicles.button(row, number);
+      add(row, "b", number);
       row.append(" " + destination);
       if (!minutes.length) continue;
       add(row, "strong", minutes.sort((a,b) => a-b).slice(0,3).map(m => m + " min").join(" · "));
@@ -49,7 +88,8 @@ function render() {
 }
 
 function reset(message) {
-  vehicles.close();
+  highlight?.remove();
+  highlight = null;
   request++;
   selected = [];
   matches.replaceChildren();
@@ -66,11 +106,7 @@ query.oninput = () => {
   statusLine.textContent = hits.length ? "Choose a stop (up to 12 matches shown)." : "No matching BAS.MY JB stops.";
   for (const stop of hits.slice(0,12)) {
     const title = titleFor(stop);
-    add(matches, "button", title).onclick = () => {
-      reset("Selected stop");
-      selected = [{stop, title}];
-      render();
-    };
+    add(matches, "button", title).onclick = () => selectStop(stop);
   }
 };
 
@@ -89,6 +125,7 @@ locate.onclick = () => {
         (stop.lon - coords.longitude) * Math.cos(coords.latitude * Math.PI / 180));
       return {stop, distance, title: titleFor(stop) + " · " + Math.round(distance) + " m"};
     }).filter(s => s.distance <= 1000).sort((a,b) => a.distance-b.distance).slice(0,3);
+    if (selected.length) focusStop(selected[0].stop);
     statusLine.textContent = selected.length ? "Nearest stops by straight-line distance" : "No BAS.MY JB stops within 1 km. Search manually.";
     render();
   }, fallback, {timeout:10000});
@@ -104,4 +141,11 @@ fetch("jb.json").then(response => {
   reset("Enter a name or code, or use your location.");
   locate.disabled = query.disabled = false;
   setInterval(render, 30000);
+  try {
+    initMap();
+  } catch (error) {
+    map = null;
+    byId("map-panel").hidden = true;
+    console.warn(error);
+  }
 }).catch(() => { statusLine.textContent = "Stops unavailable. Reload to retry."; });

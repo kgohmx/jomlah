@@ -127,3 +127,35 @@ td b{font-weight:500}
 .eta span{color:#cce5ff}
 .eta time{font-size:11px;font-weight:400;color:#d0dfed}
 @container(max-width:540px){.eta div{padding:4px 7px;font-size:clamp(10px,3.3cqw,14px)}.eta time{font-size:10px}.eta b,.eta span{gap:5px}}
+.site-toggle {
+  order:2;
+  display:grid;
+  place-items:center;
+  width:46px;
+  height:46px;
+  border-radius:50%;
+  background:var(--active);
+  color:var(--ink);
+}
+.site-toggle:hover {filter:brightness(1.12)}
+#travel-menu {
+  display:none;
+  margin:0;
+  inset:auto;
+  width:min(240px,94vw);
+  max-height:75vh;
+  padding:8px;
+  border:1px solid var(--border);
+  border-radius:16px;
+  background:var(--surface);
+  box-shadow:0 10px 36px #081d4033;
+}
+#travel-menu:popover-open {display:block}
+#travel-menu a {
+  display:block;
+  padding:13px;
+  color:var(--text);
+  text-decoration:none;
+  border-radius:10px;
+}
+#travel-menu a:is(:hover,:focus-visible) {background:var(--control);color:var(--link)}

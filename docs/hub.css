@@ -1,0 +1,73 @@
+.hub {
+  display:grid;
+  grid-template-columns:repeat(4,minmax(0,1fr));
+  gap:14px;
+  order:-3;
+  margin-bottom:22px;
+  padding:clamp(16px,3vw,32px);
+  border-radius:24px;
+  background:radial-gradient(circle at 90% -40%, transparent 24%, #ffffff12 24% 30%, transparent 30% 36%, #ffffff0a 36% 42%, transparent 42%),
+             linear-gradient(115deg,#112957,#18559a 58%,#08766f);
+}
+.hub h2 {
+  grid-column:1/-1;
+  color:white;
+  margin:0 0 4px;
+  font-size:clamp(22px,3vw,32px);
+}
+.hub a {
+  --accent:#215ec6;
+  --tint:#e4efff;
+  position:relative;
+  height:100%;
+  padding:18px;
+  border-radius:16px;
+  background:var(--surface);
+  color:var(--text);
+  font-size:18px;
+  font-weight:700;
+  letter-spacing:-.025em;
+  text-decoration:none;
+  box-shadow:0 5px 14px #081d4026;
+}
+.hub a:nth-of-type(even) {--accent:#007066;--tint:#d0f7eb}
+.hub a svg {
+  display:block;
+  width:42px;
+  height:42px;
+  padding:9px;
+  margin-bottom:14px;
+  background:var(--tint);
+  border-radius:13px;
+  stroke:var(--accent);
+  stroke-width:1.8;
+  stroke-linecap:round;
+  fill:none;
+}
+.hub a::after {
+  content:"\2192";
+  position:absolute;
+  right:16px;
+  top:20px;
+  font-size:22px;
+  color:var(--link);
+}
+.hub a[href^="#"]::after {content:"\2193"}
+.hub span {display:block;font:500 13px/1.5 system-ui;color:var(--muted);letter-spacing:0;margin-top:3px}
+.hub a:is(:hover,:focus-visible) {outline:3px solid #ffcf69;outline-offset:2px}
+.hub a:active {background:var(--control)}
+.city:target {outline:3px solid var(--link);scroll-margin:18px}
+@media (prefers-reduced-motion:no-preference) {
+  .hub a {transition:transform .16s ease}
+  .hub a:is(:hover,:focus-visible) {transform:translateY(-3px)}
+}
+@media(max-width:950px) {
+  .hub {grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-bottom:4px}
+}
+@media(max-width:540px) {
+  .hub {padding:12px;border-radius:18px}
+  .hub a {padding:12px;font-size:16px;border-radius:12px}
+  .hub a svg {margin-bottom:8px;width:36px;height:36px;padding:7px}
+  .hub a::after {top:13px;right:12px}
+  .hub span {font-size:12px}
+}

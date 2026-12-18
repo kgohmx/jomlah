@@ -3,8 +3,9 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>JomLah · Woodlands &amp; Tuas</title>
-<script src="theme.js"></script>
-<link rel="stylesheet" href="dashboard.css?v=8">
+<script src="theme.js?v=2"></script>
+<link rel="stylesheet" href="dashboard.css?v=9">
+<link rel="stylesheet" href="hub.css">
 <script defer src="dashboard.js?v=8"></script><script defer src="crossings.js?v=3"></script></head>
 <body>
 <header>
@@ -13,13 +14,31 @@
     <button data-mode="light"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.5 1.5m11 11L19 19M5 19l1.5-1.5m11-11L19 5"/></svg>Light</button>
     <button data-mode="dark"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20.5 14A9 9 0 0 1 10 3.5 9 9 0 1 0 20.5 14Z"/></svg>Dark</button>
   </div>
-  <a href="bus.html">Singapore buses &rarr;</a>
-  <a href="jb.html">Johor Bahru buses &rarr;</a>
+  <button class="site-toggle" aria-label="Travel menu" popovertarget="travel-menu">
+    <svg width="24" height="24" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+  </button>
+  <nav popover id="travel-menu" aria-label="Destinations">
+    <a href="#sg">Singapore</a>
+    <a href="#jb">Malaysia</a>
+    <a href="bus.html">Singapore buses</a>
+    <a href="jb.html">Johor Bahru buses</a>
+  </nav>
 </header>
+<nav class="hub" aria-label="Travel shortcuts">
+  <h2>Where are you headed?</h2>
+  <svg width="0" height="0" aria-hidden="true" style="position:absolute">
+    <symbol id="pin" viewBox="0 0 24 24"><path d="M20 10q0 5-8 12Q4 15 4 10a8 8 0 1 1 16 0Z"/><circle cx="12" cy="10" r="3"/></symbol>
+    <symbol id="coach" viewBox="0 0 24 24"><rect x="4" y="3" width="16" height="16" rx="4"/><path d="M4 7h16M4 13h16M7 19v2m10-2v2M8 16h1m6 0h1"/></symbol>
+  </svg>
+  <a href="#sg"><svg aria-hidden="true"><use href="#pin"/></svg>Singapore<span>Local weather</span></a>
+  <a href="#jb"><svg aria-hidden="true"><use href="#pin"/></svg>Malaysia<span>Johor Bahru weather</span></a>
+  <a href="bus.html"><svg aria-hidden="true"><use href="#coach"/></svg>Singapore buses<span>Stops &amp; arrivals</span></a>
+  <a href="jb.html"><svg aria-hidden="true"><use href="#coach"/></svg>Johor Bahru buses<span>Stops &amp; schedules</span></a>
+</nav>
 
 <main>
 <aside>
-  <section class="city">
+  <section class="city" id="sg">
     <div class="row"><h2>Singapore</h2><small>SG</small></div>
     <div class="reading"><b>29.0°C</b><span aria-hidden="true">⛈️</span></div>
     <strong>Thundery Showers</strong>
