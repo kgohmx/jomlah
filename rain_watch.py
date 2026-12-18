@@ -7,6 +7,7 @@ import csv
 import os
 from datetime import datetime, timedelta, timezone
 
+from pathlib import Path
 import requests
 
 SGT = timezone(timedelta(hours=8))
@@ -330,8 +331,8 @@ def build_map(areas, gauges):
     <script>
     (function() {{
       var map = L.map('sg-map', {{scrollWheelZoom: false}}).setView([1.352, 103.82], 11);
-      L.tileLayer('https://{{s}}.basemaps.cartocdn.com/dark_all/{{z}}/{{x}}/{{y}}{{r}}.png', {{
-        attribution: '&copy; OpenStreetMap contributors &copy; CARTO',
+      L.tileLayer('https://tile.openstreetmap.org/{{z}}/{{x}}/{{y}}.png', {{
+        attribution: '&copy; OpenStreetMap contributors',
         maxZoom: 18
       }}).addTo(map);
 
@@ -347,7 +348,7 @@ def build_map(areas, gauges):
       towns.forEach(function(t) {{
         var icon = L.divIcon({{
           html: '<div style="font-size:18px;text-align:center;line-height:1;">' + t.icon +
-                '<div style="font-size:8px;color:#dce6ea;font-family:monospace;white-space:nowrap;">' + t.name + '</div></div>',
+                '<div style="font-size:9px;background:#102132df;color:white;font-family:monospace;white-space:nowrap;">' + t.name + '</div></div>',
           className: '', iconSize: [60, 30], iconAnchor: [30, 15]
         }});
         L.marker([t.lat, t.lon], {{icon: icon}}).addTo(map).bindTooltip(t.name + ': ' + t.text);
@@ -399,7 +400,7 @@ def build_report(forecast_time, areas, rainfall_time, gauges, lightning_count, o
   </div>"""
 
     html = f"""<!DOCTYPE html>
-<html lang="en"><head><meta charset="UTF-8"><title>Rain Watch SG</title>
+<html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Rain Watch SG · Woodlands traffic</title>
 <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/leaflet.heat@0.2.0/dist/leaflet-heat.js"></script>
@@ -415,9 +416,11 @@ def build_report(forecast_time, areas, rainfall_time, gauges, lightning_count, o
   .legend {{ display:flex; gap:16px; flex-wrap:wrap; font-size:12.5px; color:#7f9aab; margin-top:10px; }}
   .alert {{ background:#3a2410; border:1px solid #e8a24d; color:#f0c48a; border-radius:10px; padding:12px 16px; margin-bottom:18px; font-weight:600; }}
   footer {{ color:#7f9aab; font-size:12px; font-family:monospace; border-top:1px solid #1c3a4f; padding-top:14px; margin-top:16px; }}
-</style></head>
+</style>
+<link rel="stylesheet" href="dashboard.css">
+<script defer src="dashboard.js"></script></head>
 <body><div class="wrap">
-  <h1>Rain Watch SG</h1>
+  {Path(__file__).with_name('dashboard.html').read_text(encoding='utf-8')}
   <div class="sub">forecast updated {to_sgt(forecast_time)} · gauges updated {to_sgt(rainfall_time)}</div>
   {alert}
   {current_weather_html}

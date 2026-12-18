@@ -1,0 +1,27 @@
+body {margin:0;background:linear-gradient(155deg,#11334a,transparent 500px),#081522;padding:clamp(12px,4vw,44px)}
+header{padding:12px 0 26px}
+small{letter-spacing:2px;color:#74e2cb;font-weight:700}
+h1{font-size:clamp(34px,6vw,54px);letter-spacing:-2px;margin:6px 0 16px}
+h2,h3{margin:0;color:#effaff;letter-spacing:-.5px}
+h2{font-size:clamp(20px,4vw,26px)}
+#weather{margin-bottom:10px}
+nav,.row{display:flex;align-items:center;flex-wrap:wrap;gap:10px}
+.row{justify-content:space-between}
+a,strong{color:#77e7ce;text-underline-offset:3px}
+nav a,button,select{background:#19364b;border:1px solid #33546a;border-radius:9px;padding:9px 12px;color:#edfbff;text-decoration:none;font:600 14px system-ui;cursor:pointer}
+nav a:hover,button:hover,#play{background:#74e2cb;color:#082034}
+section.panel{margin-bottom:22px;padding:clamp(12px,3vw,24px);font-size:14px;color:#b2c8d6;line-height:1.5;border-radius:18px}
+.coast{margin-top:16px;background:#eee url(https://www.weather.gov.sg/wp-content/themes/wiptheme/assets/img/base-853.png) center/100% 100%;aspect-ratio:853/479;border-radius:10px;overflow:hidden}
+#rain{width:100%;height:100%;opacity:.69}
+.scale{justify-content:center;margin:12px auto;font-size:12px}
+.scale i{width:45%;height:8px;border-radius:8px;background:linear-gradient(90deg,cyan,teal,lime,yellow,orange,red,#980028,magenta)}
+input{flex:1;min-width:80px;accent-color:#74e2cb}
+.cams{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
+article a{display:block;font-size:18px;font-weight:bold;margin-bottom:8px}
+article img{width:100%;border-radius:9px;aspect-ratio:16/9}
+hr{border:none;border-top:1px solid #284254;margin:22px 0}
+figure{margin:14px 0;font-variant-numeric:tabular-nums}
+figure div{display:grid;grid-template-columns:40px 1fr 78px;gap:10px;margin:10px 0;text-align:right;color:white}
+figure i{background:#699ec5;width:var(--value);border-radius:0 5px 5px 0}
+figure div:last-child i{background:#56d5b7}
+@media(max-width:620px){.cams{grid-template-columns:1fr}nav a,button,select{font-size:12px;padding:9px 7px}#timeline{order:-1;flex-basis:100%}.sub{overflow-wrap:anywhere}}
