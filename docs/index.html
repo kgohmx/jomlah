@@ -1,176 +1,67 @@
-<!DOCTYPE html>
-<html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Rain Watch SG · Woodlands traffic</title>
-<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
-<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
-<script src="https://cdn.jsdelivr.net/npm/leaflet.heat@0.2.0/dist/leaflet-heat.js"></script>
-<style>
-  body { background:#0a1420; color:#dce6ea; font-family:-apple-system,system-ui,sans-serif; padding:30px; }
-  .wrap { max-width:920px; margin:0 auto; }
-  .sub { color:#7f9aab; font-family:monospace; font-size:13px; margin-bottom:20px; }
-  .stats { display:flex; gap:14px; flex-wrap:wrap; margin-bottom:20px; }
-  .stat { background:#0f1e2e; border:1px solid #1c3a4f; border-radius:10px; padding:14px 18px; flex:1; min-width:160px; }
-  .stat b { font-family:monospace; font-size:24px; color:#37c9a1; display:block; }
-  .stat span { font-size:12px; color:#7f9aab; }
-  .panel { background:#0f1e2e; border:1px solid #1c3a4f; border-radius:10px; padding:16px 18px; }
-  .legend { display:flex; gap:16px; flex-wrap:wrap; font-size:12.5px; color:#7f9aab; margin-top:10px; }
-  .alert { background:#3a2410; border:1px solid #e8a24d; color:#f0c48a; border-radius:10px; padding:12px 16px; margin-bottom:18px; font-weight:600; }
-  footer { color:#7f9aab; font-size:12px; font-family:monospace; border-top:1px solid #1c3a4f; padding-top:14px; margin-top:16px; }
-</style>
-<link rel="stylesheet" href="dashboard.css">
-<script defer src="dashboard.js"></script></head>
-<body><div class="wrap">
-  <header>
-  <small>SINGAPORE &nbsp; / &nbsp; JOHOR BAHRU</small>
-  <h1>Rain Watch SG</h1>
-  <nav><a href="#radar">Rain radar</a><a href="#traffic">Woodlands traffic</a><a href="#weather">Town forecasts</a></nav>
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Rain Watch SG · Woodlands &amp; Tuas</title>
+<link rel="stylesheet" href="dashboard.css?v=2">
+<script defer src="dashboard.js?v=2"></script></head>
+<body>
+<header>
+  <div><small>SINGAPORE &nbsp; / &nbsp; JOHOR</small><h1>Rain Watch SG</h1></div>
+  <div class="weather"><b>30.5°C</b><div>Thundery Showers<br><span>77% humidity · Updated 18 Dec, 17:11</span></div></div>
 </header>
-<section class="panel" id="radar">
-  <div class="row"><h2>Singapore rain radar</h2><strong id="stamp" aria-live="polite">Checking radar…</strong></div>
-  <div class="coast"><img id="rain" hidden alt="Rain intensity over Singapore"></div>
+
+<main>
+<section>
+  <h2>Woodlands Checkpoint</h2>
+  <div class="cams">
+    <article data-camera="2701">
+      <img alt="Woodlands · Causeway" hidden>
+      <span>Checking…</span>
+    </article>
+    <article data-camera="2702" hidden>
+      <img alt="Woodlands · BKE approach" hidden>
+      <span>Checking…</span>
+    </article>
+  </div>
+  <div class="switch"><button aria-pressed="true">Causeway</button><button aria-pressed="false">BKE approach</button></div>
+  <nav><a href="https://www.google.com/maps/dir/?api=1&amp;origin=Woodlands+Checkpoint+Singapore&amp;destination=JB+Sentral+Malaysia&amp;travelmode=driving">To JB →</a><a href="https://www.google.com/maps/dir/?api=1&amp;origin=JB+Sentral+Malaysia&amp;destination=Woodlands+Checkpoint+Singapore&amp;travelmode=driving">To Singapore →</a></nav>
+</section>
+<section>
+  <h2>Tuas Checkpoint</h2>
+  <div class="cams">
+    <article data-camera="4703">
+      <img alt="Tuas · Second Link" hidden>
+      <span>Checking…</span>
+    </article>
+    <article data-camera="4713" hidden>
+      <img alt="Tuas · AYE approach" hidden>
+      <span>Checking…</span>
+    </article>
+    <article data-camera="4712" hidden>
+      <img alt="Tuas · Tuas queues" hidden>
+      <span>Checking…</span>
+    </article>
+  </div>
+  <div class="switch"><button aria-pressed="true">Second Link</button><button aria-pressed="false">AYE approach</button><button aria-pressed="false">Tuas queues</button></div>
+  <nav><a href="https://www.google.com/maps/dir/?api=1&amp;origin=Tuas+Checkpoint+Singapore&amp;destination=Sultan+Abu+Bakar+CIQ+Malaysia&amp;travelmode=driving">To Johor →</a><a href="https://www.google.com/maps/dir/?api=1&amp;origin=Sultan+Abu+Bakar+CIQ+Malaysia&amp;destination=Tuas+Checkpoint+Singapore&amp;travelmode=driving">To Singapore →</a></nav>
+</section>
+
+<section id="radar">
+  <div class="row"><h2>Singapore rain radar</h2></div>
+  <div class="coast"><img id="rain" hidden alt="Rain intensity over Singapore"><strong id="stamp">Checking radar…</strong></div>
   <div class="row scale"><span>Light</span><i></i><span>Heavy</span></div>
   <div class="row">
-    <button id="play" disabled>▶ Play</button>
+    <button id="play" disabled>Play</button>
     <input id="timeline" aria-label="Radar time" type="range" min="0" max="24" value="24" disabled>
     <select id="times" aria-label="Select radar time" disabled></select>
     <button id="latest">Latest</button>
   </div>
   <p id="notice">Loading the latest available observation…</p>
-  <a href="https://www.weather.gov.sg/weather-rain-area-50km/">Meteorological Service Singapore ↗</a> · 50 km · 5-minute intervals
 </section>
-<section class="panel" id="traffic">
-  <div class="row"><h2>Woodlands Checkpoint</h2><button id="refresh">Refresh cameras</button></div>
-  <p>Check the queues in both directions. Open a route in Google Maps for road traffic. Immigration waits can vary.</p>
-  <div class="cams">
-    <article><a href="https://www.google.com/maps/dir/?api=1&origin=Woodlands+Checkpoint+Singapore&destination=JB+Sentral+Malaysia&travelmode=driving">Singapore → JB ↗</a>
-      <img alt="Woodlands checkpoint approach from BKE" hidden>
-      <b>BKE approach</b> · <span>Checking…</span></article>
-    <article><a href="https://www.google.com/maps/dir/?api=1&origin=JB+Sentral+Malaysia&destination=Woodlands+Checkpoint+Singapore&travelmode=driving">JB → Singapore ↗</a>
-      <img alt="Causeway between Johor and Woodlands" hidden>
-      <b>Causeway · both ways</b> · <span>Checking…</span></article>
-  </div>
-  <p><a href="https://api.data.gov.sg/v1/transport/traffic-images">LTA cameras</a> · Refresh every 2 minutes · All times SGT</p>
-  <hr>
-  <h3>Average daily traveller crossings</h3>
-  <p>Woodlands only · Both directions combined · Selected years</p>
-  <figure aria-label="Average daily crossings at Woodlands">
-    <div>2000 <i style="--value:70.34%"></i>≈230,000</div>
-    <div>2023 <i style="--value:82.26%"></i>269,000</div>
-    <div>2024 <i style="--value:100%"></i>327,000</div>
-  </figure>
-  ICA historical figures · <a href="https://www.ica.gov.sg/about-ica/news-and-publications/media-room/woodlands-checkpoint-to-be-redeveloped-in-phases-construction-to-commence-in-2025">2000</a> · <a href="https://www.ica.gov.sg/about-ica/news-and-publications/media-room/update-on-the-redevelopment-and-extension-of-woodlands-checkpoint">2023–24</a>
-</section>
-<h2 id="weather">Singapore weather</h2>
-
-  <div class="sub">forecast updated 2026-12-18 15:10 SGT (UTC+8) · gauges updated 2026-12-18 15:10 SGT (UTC+8)</div>
-  
-  
-  <div class="panel" style="margin-bottom:18px;">
-    <h2 style="font-size:12px;text-transform:uppercase;color:#7f9aab;margin:0 0 10px;">Current weather — Thundery Showers</h2>
-    <div class="stats" style="margin-bottom:0;"><div class="stat"><b>31.8°C</b><span>Current avg. temperature</span></div><div class="stat"><b>71%</b><span>Current avg. humidity</span></div><div class="stat"><b>24–34°C</b><span>Today's range</span></div></div>
-  </div>
-  
-  <div class="stats">
-    <div class="stat"><b>47</b><span>Towns in forecast</span></div>
-    <div class="stat"><b>10</b><span>Forecast as rain/showers</span></div>
-    <div class="stat"><b>0</b><span>Gauges actually recording rain</span></div>
-  </div>
-  <div class="panel">
-    <h2 style="font-size:12px;text-transform:uppercase;color:#7f9aab;margin:0 0 10px;">Weather by town</h2>
-    
-    <div id="sg-map" style="height:440px;border-radius:8px;overflow:hidden;"></div>
-    <script>
-    (function() {
-      var map = L.map('sg-map', {scrollWheelZoom: false}).setView([1.352, 103.82], 11);
-      L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
-        attribution: '&copy; OpenStreetMap contributors',
-        maxZoom: 18
-      }).addTo(map);
-
-      var heatPoints = [[1.34301, 103.91971, 0.2]];
-      if (heatPoints.length > 0) {
-        L.heatLayer(heatPoints, {
-          radius: 45, blur: 35, max: 8, minOpacity: 0.35,
-          gradient: {0.0: '#00e5ff', 0.25: '#00e676', 0.5: '#ffee00', 0.75: '#ff9100', 1.0: '#ff00c8'}
-        }).addTo(map);
-      }
-
-      var towns = [{"lat": 1.375, "lon": 103.839, "icon": "\u2601\ufe0f", "name": "Ang Mo Kio", "text": "Cloudy"}, {"lat": 1.321, "lon": 103.924, "icon": "\u2601\ufe0f", "name": "Bedok", "text": "Cloudy"}, {"lat": 1.350772, "lon": 103.839, "icon": "\u2601\ufe0f", "name": "Bishan", "text": "Cloudy"}, {"lat": 1.304, "lon": 103.701, "icon": "\u2601\ufe0f", "name": "Boon Lay", "text": "Cloudy"}, {"lat": 1.353, "lon": 103.754, "icon": "\u2601\ufe0f", "name": "Bukit Batok", "text": "Cloudy"}, {"lat": 1.277, "lon": 103.819, "icon": "\u2601\ufe0f", "name": "Bukit Merah", "text": "Cloudy"}, {"lat": 1.362, "lon": 103.77195, "icon": "\u2601\ufe0f", "name": "Bukit Panjang", "text": "Cloudy"}, {"lat": 1.325, "lon": 103.791, "icon": "\u2601\ufe0f", "name": "Bukit Timah", "text": "Cloudy"}, {"lat": 1.38, "lon": 103.805, "icon": "\u2601\ufe0f", "name": "Central Water Catchment", "text": "Cloudy"}, {"lat": 1.357, "lon": 103.987, "icon": "\u2601\ufe0f", "name": "Changi", "text": "Cloudy"}, {"lat": 1.377, "lon": 103.745, "icon": "\u2601\ufe0f", "name": "Choa Chu Kang", "text": "Cloudy"}, {"lat": 1.292, "lon": 103.844, "icon": "\u2601\ufe0f", "name": "City", "text": "Cloudy"}, {"lat": 1.315, "lon": 103.76, "icon": "\u2601\ufe0f", "name": "Clementi", "text": "Cloudy"}, {"lat": 1.318, "lon": 103.884, "icon": "\u2601\ufe0f", "name": "Geylang", "text": "Cloudy"}, {"lat": 1.361218, "lon": 103.886, "icon": "\ud83c\udf26\ufe0f", "name": "Hougang", "text": "Showers"}, {"lat": 1.347, "lon": 103.67, "icon": "\ud83c\udf26\ufe0f", "name": "Jalan Bahar", "text": "Showers"}, {"lat": 1.326, "lon": 103.737, "icon": "\u2601\ufe0f", "name": "Jurong East", "text": "Cloudy"}, {"lat": 1.266, "lon": 103.699, "icon": "\u2601\ufe0f", "name": "Jurong Island", "text": "Cloudy"}, {"lat": 1.34039, "lon": 103.705, "icon": "\ud83c\udf26\ufe0f", "name": "Jurong West", "text": "Showers"}, {"lat": 1.312, "lon": 103.862, "icon": "\u2601\ufe0f", "name": "Kallang", "text": "Cloudy"}, {"lat": 1.423, "lon": 103.717332, "icon": "\u2601\ufe0f", "name": "Lim Chu Kang", "text": "Cloudy"}, {"lat": 1.419, "lon": 103.812, "icon": "\u2601\ufe0f", "name": "Mandai", "text": "Cloudy"}, {"lat": 1.297, "lon": 103.891, "icon": "\u2601\ufe0f", "name": "Marine Parade", "text": "Cloudy"}, {"lat": 1.327, "lon": 103.826, "icon": "\u2601\ufe0f", "name": "Novena", "text": "Cloudy"}, {"lat": 1.37, "lon": 103.948, "icon": "\u2601\ufe0f", "name": "Pasir Ris", "text": "Cloudy"}, {"lat": 1.358, "lon": 103.914, "icon": "\ud83c\udf26\ufe0f", "name": "Paya Lebar", "text": "Showers"}, {"lat": 1.315, "lon": 103.675, "icon": "\ud83c\udf26\ufe0f", "name": "Pioneer", "text": "Showers"}, {"lat": 1.403, "lon": 104.053, "icon": "\ud83c\udf26\ufe0f", "name": "Pulau Tekong", "text": "Showers"}, {"lat": 1.404, "lon": 103.96, "icon": "\ud83c\udf26\ufe0f", "name": "Pulau Ubin", "text": "Showers"}, {"lat": 1.401, "lon": 103.904, "icon": "\u2601\ufe0f", "name": "Punggol", "text": "Cloudy"}, {"lat": 1.291, "lon": 103.78576, "icon": "\u2601\ufe0f", "name": "Queenstown", "text": "Cloudy"}, {"lat": 1.404, "lon": 103.869, "icon": "\u2601\ufe0f", "name": "Seletar", "text": "Cloudy"}, {"lat": 1.445, "lon": 103.818495, "icon": "\u2601\ufe0f", "name": "Sembawang", "text": "Cloudy"}, {"lat": 1.384, "lon": 103.891443, "icon": "\u2601\ufe0f", "name": "Sengkang", "text": "Cloudy"}, {"lat": 1.243, "lon": 103.832, "icon": "\u2601\ufe0f", "name": "Sentosa", "text": "Cloudy"}, {"lat": 1.357, "lon": 103.865, "icon": "\ud83c\udf26\ufe0f", "name": "Serangoon", "text": "Showers"}, {"lat": 1.208, "lon": 103.842, "icon": "\u2601\ufe0f", "name": "Southern Islands", "text": "Cloudy"}, {"lat": 1.413, "lon": 103.756, "icon": "\u2601\ufe0f", "name": "Sungei Kadut", "text": "Cloudy"}, {"lat": 1.345, "lon": 103.944, "icon": "\u2601\ufe0f", "name": "Tampines", "text": "Cloudy"}, {"lat": 1.308, "lon": 103.813, "icon": "\u2601\ufe0f", "name": "Tanglin", "text": "Cloudy"}, {"lat": 1.374, "lon": 103.715, "icon": "\u2601\ufe0f", "name": "Tengah", "text": "Cloudy"}, {"lat": 1.334304, "lon": 103.856327, "icon": "\ud83c\udf26\ufe0f", "name": "Toa Payoh", "text": "Showers"}, {"lat": 1.294947, "lon": 103.635, "icon": "\ud83c\udf26\ufe0f", "name": "Tuas", "text": "Showers"}, {"lat": 1.205926, "lon": 103.746, "icon": "\u2601\ufe0f", "name": "Western Islands", "text": "Cloudy"}, {"lat": 1.405, "lon": 103.689, "icon": "\u2601\ufe0f", "name": "Western Water Catchment", "text": "Cloudy"}, {"lat": 1.432, "lon": 103.786528, "icon": "\u2601\ufe0f", "name": "Woodlands", "text": "Cloudy"}, {"lat": 1.418, "lon": 103.839, "icon": "\u2601\ufe0f", "name": "Yishun", "text": "Cloudy"}];
-      towns.forEach(function(t) {
-        var icon = L.divIcon({
-          html: '<div style="font-size:18px;text-align:center;line-height:1;">' + t.icon +
-                '<div style="font-size:9px;background:#102132df;color:white;font-family:monospace;white-space:nowrap;">' + t.name + '</div></div>',
-          className: '', iconSize: [60, 30], iconAnchor: [30, 15]
-        });
-        L.marker([t.lat, t.lon], {icon: icon}).addTo(map).bindTooltip(t.name + ': ' + t.text);
-      });
-
-      var gauges = [];
-      gauges.forEach(function(g) {
-        L.circle([g.lat, g.lon], {
-          radius: 700 + Math.min(g.mm, 20) * 100,
-          color: '#e8654d', fill: false, weight: 2
-        }).addTo(map).bindTooltip(g.name + ': ' + g.mm.toFixed(1) + 'mm');
-      });
-    })();
-    </script>
-    <div class="legend">
-      <span>☀️ sunny</span><span>⛅ partly cloudy</span><span>☁️ cloudy</span>
-      <span>🌦️ light rain</span><span>🌧️ rain</span><span>⛈️ thundery</span><span>🌫️ hazy</span>
-      <span style="color:#e8654d;">◯ = gauge recording rain now</span>
-    </div>
-    <div class="legend" style="margin-top:4px;">
-      <span>Rain intensity (from gauge data):</span>
-      <span style="color:#00e5ff;">■ Light</span>
-      <span style="color:#00e676;">■</span>
-      <span style="color:#ffee00;">■ Moderate</span>
-      <span style="color:#ff9100;">■</span>
-      <span style="color:#ff00c8;">■ Heavy</span>
-    </div>
-  </div>
-  
-  <div class="panel" style="margin-top:18px;">
-    <h2 style="font-size:12px;text-transform:uppercase;color:#7f9aab;margin:0 0 10px;">4-day outlook (NEA doesn't forecast further than this for Singapore)</h2>
-    <div style="display:flex;gap:10px;flex-wrap:wrap;">
-        <div style="flex:1;min-width:120px;background:#0c1c2c;border:1px solid #1c3a4f;border-radius:8px;padding:12px;text-align:center;">
-          <div style="font-size:11px;color:#7f9aab;text-transform:uppercase;margin-bottom:6px;">Today</div>
-          <div style="font-size:26px;">⛈️</div>
-          <div style="font-size:11px;color:#dce6ea;margin:4px 0;">Thundery Showers</div>
-          <div style="font-family:monospace;font-size:12px;color:#37c9a1;">24–34°C</div>
-          <div style="font-family:monospace;font-size:11px;color:#7f9aab;">60–95% humidity</div>
-          <div style="font-size:11px;color:#e8a24d;margin-top:4px;">Rain chance: High</div>
-        </div>
-        <div style="flex:1;min-width:120px;background:#0c1c2c;border:1px solid #1c3a4f;border-radius:8px;padding:12px;text-align:center;">
-          <div style="font-size:11px;color:#7f9aab;text-transform:uppercase;margin-bottom:6px;">Saturday</div>
-          <div style="font-size:26px;">⛈️</div>
-          <div style="font-size:11px;color:#dce6ea;margin:4px 0;">Afternoon thundery showers</div>
-          <div style="font-family:monospace;font-size:12px;color:#37c9a1;">24–33°C</div>
-          <div style="font-family:monospace;font-size:11px;color:#7f9aab;">60–95% humidity</div>
-          <div style="font-size:11px;color:#e8a24d;margin-top:4px;">Rain chance: High</div>
-        </div>
-        <div style="flex:1;min-width:120px;background:#0c1c2c;border:1px solid #1c3a4f;border-radius:8px;padding:12px;text-align:center;">
-          <div style="font-size:11px;color:#7f9aab;text-transform:uppercase;margin-bottom:6px;">Sunday</div>
-          <div style="font-size:26px;">⛈️</div>
-          <div style="font-size:11px;color:#dce6ea;margin:4px 0;">Afternoon thundery showers</div>
-          <div style="font-family:monospace;font-size:12px;color:#37c9a1;">24–33°C</div>
-          <div style="font-family:monospace;font-size:11px;color:#7f9aab;">60–95% humidity</div>
-          <div style="font-size:11px;color:#e8a24d;margin-top:4px;">Rain chance: High</div>
-        </div>
-        <div style="flex:1;min-width:120px;background:#0c1c2c;border:1px solid #1c3a4f;border-radius:8px;padding:12px;text-align:center;">
-          <div style="font-size:11px;color:#7f9aab;text-transform:uppercase;margin-bottom:6px;">Monday</div>
-          <div style="font-size:26px;">⛈️</div>
-          <div style="font-size:11px;color:#dce6ea;margin:4px 0;">Afternoon thundery showers</div>
-          <div style="font-family:monospace;font-size:12px;color:#37c9a1;">24–34°C</div>
-          <div style="font-family:monospace;font-size:11px;color:#7f9aab;">50–85% humidity</div>
-          <div style="font-size:11px;color:#e8a24d;margin-top:4px;">Rain chance: High</div>
-        </div>
-        <div style="flex:1;min-width:120px;background:#0c1c2c;border:1px solid #1c3a4f;border-radius:8px;padding:12px;text-align:center;">
-          <div style="font-size:11px;color:#7f9aab;text-transform:uppercase;margin-bottom:6px;">Tuesday</div>
-          <div style="font-size:26px;">⛈️</div>
-          <div style="font-size:11px;color:#dce6ea;margin:4px 0;">Afternoon thundery showers</div>
-          <div style="font-family:monospace;font-size:12px;color:#37c9a1;">24–33°C</div>
-          <div style="font-family:monospace;font-size:11px;color:#7f9aab;">60–95% humidity</div>
-          <div style="font-size:11px;color:#e8a24d;margin-top:4px;">Rain chance: High</div>
-        </div></div>
-  </div>
-  <footer>Data: data.gov.sg / NEA. All times shown in Singapore time (UTC+8). Log: data/rain_watch_log.csv</footer>
-</div></body></html>
+</main>
+<footer>
+  <div><a href="https://api.data.gov.sg/v1/transport/traffic-images">LTA cameras</a> · Every 2 min &nbsp; / &nbsp; <a href="https://www.weather.gov.sg/weather-rain-area-50km/">MSS radar</a> · Every 5 min &nbsp; / &nbsp; SGT</div>
+  <button id="refresh">↻ Refresh cameras</button>
+</footer>
+</body></html>

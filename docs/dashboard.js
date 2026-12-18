@@ -27,12 +27,12 @@
     img.alt = 'Singapore rain radar at ' + label(ms);
     el('rain').replaceWith(img);
     el('stamp').textContent = label(ms) + (follow ? delayed(ms) : ' · Replay');
-    el('notice').textContent = 'Two hours ending ' + label(end) + '. Select a time or play the sequence.';
+    el('notice').textContent = '2 hours to ' + label(end) + '.';
   }
   function stop() {
     clearTimeout(timer);
     playing = false;
-    play.textContent = '▶ Play';
+    play.textContent = 'Play';
   }
   async function latest() {
     stop();
@@ -90,6 +90,17 @@
   latest();
   setInterval(() => { if (follow && !document.hidden) latest(); }, 60000);
 
+  document.querySelectorAll('.switch').forEach(group => {
+    const cards = group.previousElementSibling.children;
+    const buttons = [...group.children];
+    buttons.forEach((button, index) => {
+      button.onclick = () => buttons.forEach((item, i) => {
+        cards[i].hidden = i !== index;
+        item.setAttribute('aria-pressed', i === index);
+      });
+    });
+  });
+
   async function cameras() {
     const button = el('refresh');
     if (button.disabled) return;
@@ -100,10 +111,10 @@
         {cache:'no-store', signal:AbortSignal.timeout(12000)});
       data = (await response.json()).items[0].cameras;
     } catch { /* Show individual fallback messages below. */ }
-    await Promise.all([...document.querySelectorAll('.cams article')].map(async (card,i) => {
+    await Promise.all([...document.querySelectorAll('.cams article')].map(async card => {
       const caption = card.querySelector('span'), old = card.querySelector('img');
       try {
-        const camera = data.find(c => String(c.camera_id) === ['2702','2701'][i]);
+        const camera = data.find(c => String(c.camera_id) === card.dataset.camera);
         const ms = Date.parse(camera.timestamp);
         const img = await load(camera.image);
         caption.textContent = label(ms) + delayed(ms);

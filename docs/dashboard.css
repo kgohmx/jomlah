@@ -1,27 +1,49 @@
-body {margin:0;background:linear-gradient(155deg,#11334a,transparent 500px),#081522;padding:clamp(12px,4vw,44px)}
-header{padding:12px 0 26px}
-small{letter-spacing:2px;color:#74e2cb;font-weight:700}
-h1{font-size:clamp(34px,6vw,54px);letter-spacing:-2px;margin:6px 0 16px}
-h2,h3{margin:0;color:#effaff;letter-spacing:-.5px}
-h2{font-size:clamp(20px,4vw,26px)}
-#weather{margin-bottom:10px}
-nav,.row{display:flex;align-items:center;flex-wrap:wrap;gap:10px}
-.row{justify-content:space-between}
-a,strong{color:#77e7ce;text-underline-offset:3px}
-nav a,button,select{background:#19364b;border:1px solid #33546a;border-radius:9px;padding:9px 12px;color:#edfbff;text-decoration:none;font:600 14px system-ui;cursor:pointer}
-nav a:hover,button:hover,#play{background:#74e2cb;color:#082034}
-section.panel{margin-bottom:22px;padding:clamp(12px,3vw,24px);font-size:14px;color:#b2c8d6;line-height:1.5;border-radius:18px}
-.coast{margin-top:16px;background:#eee url(https://www.weather.gov.sg/wp-content/themes/wiptheme/assets/img/base-853.png) center/100% 100%;aspect-ratio:853/479;border-radius:10px;overflow:hidden}
-#rain{width:100%;height:100%;opacity:.69}
-.scale{justify-content:center;margin:12px auto;font-size:12px}
-.scale i{width:45%;height:8px;border-radius:8px;background:linear-gradient(90deg,cyan,teal,lime,yellow,orange,red,#980028,magenta)}
-input{flex:1;min-width:80px;accent-color:#74e2cb}
-.cams{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
-article a{display:block;font-size:18px;font-weight:bold;margin-bottom:8px}
-article img{width:100%;border-radius:9px;aspect-ratio:16/9}
-hr{border:none;border-top:1px solid #284254;margin:22px 0}
-figure{margin:14px 0;font-variant-numeric:tabular-nums}
-figure div{display:grid;grid-template-columns:40px 1fr 78px;gap:10px;margin:10px 0;text-align:right;color:white}
-figure i{background:#699ec5;width:var(--value);border-radius:0 5px 5px 0}
-figure div:last-child i{background:#56d5b7}
-@media(max-width:620px){.cams{grid-template-columns:1fr}nav a,button,select{font-size:12px;padding:9px 7px}#timeline{order:-1;flex-basis:100%}.sub{overflow-wrap:anywhere}}
+*{box-sizing:border-box}
+body{background:#08131d;color:#f4f8fb;font:15px/1.4 system-ui,sans-serif;margin:auto;max-width:1540px;padding:clamp(14px,3vw,48px)}
+header,footer,.weather,nav,.row,.switch{display:flex;align-items:center;gap:10px;justify-content:space-between;flex-wrap:wrap}
+header{margin-bottom:26px;gap:20px}
+small{color:#70dfc4;letter-spacing:2px;font-size:11px;font-weight:700}
+h1,h2{margin:0;letter-spacing:-.04em}
+h1{font-size:36px}
+h2{font-size:21px;margin-bottom:14px}
+.weather{gap:16px;font-weight:600}
+.weather b{font-size:34px;letter-spacing:-1px}
+.weather span,footer,#notice,.scale{font-size:13px;color:#a6bbcc;font-weight:400}
+.alert{background:#46321c;color:#ffda8b;padding:12px;border-radius:8px}
+main{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
+section{background:#102130;border:1px solid #223b50;border-radius:16px;padding:16px}
+.cams,.coast{position:relative;aspect-ratio:16/9;background:#07121a;border-radius:9px;overflow:hidden}
+.coast{background:#eee url(https://www.weather.gov.sg/wp-content/themes/wiptheme/assets/img/base-853.png) center/100% 100%}
+article,img{width:100%;height:100%}
+#rain{opacity:.7}
+article span,#stamp{position:absolute;bottom:8px;right:8px;font:500 12px system-ui;background:#061423dd;color:white;padding:5px 8px;border-radius:5px}
+.switch{margin:14px 0;gap:4px}
+button,select{cursor:pointer;background:#1b3549;color:#dfedf6;font:600 13px system-ui;border:0;border-radius:7px;padding:10px 8px}
+.switch button{flex:auto}
+button[aria-pressed=true],#play,button:hover{background:#77e3c9;color:#092231}
+button:disabled{opacity:.6}
+a{color:#81e3ce;text-decoration:none}
+a:hover{text-decoration:underline}
+nav{justify-content:flex-start;gap:22px;font-size:14px;font-weight:600;padding-top:6px}
+.scale{margin:10px 0;justify-content:center;font-size:12px}
+.scale i{width:42%;height:6px;border-radius:8px;background:linear-gradient(90deg,cyan,teal,lime,yellow,orange,red,#980028,magenta)}
+input{min-width:55px;flex:1;accent-color:#77e3c9}
+#notice{margin:8px 0 0}
+footer{margin-top:18px}
+footer button{background:transparent;color:#b9cbda}
+@media(max-width:1150px){
+ main{grid-template-columns:repeat(2,minmax(0,1fr))}
+ #radar{grid-column:1/-1}
+}
+@media(max-width:740px){
+ body{max-width:580px}
+ main{grid-template-columns:100%}
+ header{gap:12px;margin-bottom:16px}
+ h1{font-size:28px}
+ .weather{font-size:14px;gap:10px}
+ .weather b{font-size:26px}
+ .weather span{font-size:12px}
+ section{padding:12px}
+ h2{font-size:19px;margin-bottom:10px}
+ #timeline{order:-1;flex-basis:100%}
+}
