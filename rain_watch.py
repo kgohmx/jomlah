@@ -217,7 +217,7 @@ def update_fuel_prices():
                 self.rows, self.row, self.cell, self.parts = [], None, None, []
             def handle_starttag(self, tag, attrs):
                 if tag == "tr": self.row = []
-                elif tag in ("th", "td") and self.row is not None: self.cell, self.parts = tag, []
+                elif tag in ("th", "td", "div") and self.row is not None: self.cell, self.parts = tag, []
             def handle_data(self, data):
                 if self.cell is not None: self.parts.append(data)
             def handle_endtag(self, tag):
@@ -240,15 +240,16 @@ def update_fuel_prices():
         my_page.raise_for_status()
         my_parser = PriceRows()
         my_parser.feed(my_page.text)
+        rates = json.loads(Path(REPORT_PATH).with_name("sgd-myr.json").read_text())
         malaysia_myr = malaysia_sgd = None
         for row in my_parser.rows:
-            if row and row[0][0] == "div" and re.fullmatch(r"RON\s*97", row[0][1], re.I):
-                values = [float(value) for tag, value in row[1:]
-                          if tag == "td" and re.fullmatch(r"[0-9]+\.[0-9]{2}", value)]
-                if len(values) >= 2:
-                    malaysia_myr, malaysia_sgd = values[:2]
+            if row and any(tag == "div" and re.fullmatch(r"RON\s*97", value, re.I) for tag, value in row):
+                values = [float(match.group(1)) for tag, value in row
+                          if tag == "div" and (match := re.search(r"RM\s*([0-9]+\.[0-9]{2})", value))]
+                if values:
+                    malaysia_myr = values[0]
+                    malaysia_sgd = malaysia_myr / rates["rate"] if rates.get("rate", 0) > 0 else None
                     break
-        rates = json.loads(Path(REPORT_PATH).with_name("sgd-myr.json").read_text())
         if not sg_prices or malaysia_myr is None or rates["rate"] <= 0:
             raise ValueError("Petrol price data format changed")
         singapore_sgd = min(sg_prices)

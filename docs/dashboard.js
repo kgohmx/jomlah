@@ -164,7 +164,7 @@
       }
       table.append(body); box.append(table);
       const stamp = document.createElement('p');
-      stamp.textContent = 'Updated ' + clock.format(data.checked * 1000) + ' SGT';
+      stamp.textContent = 'Checked ' + clock.format(data.checked * 1000) + ' SGT · Malaysia price changes weekly';
       box.append(stamp);
     } catch { box.textContent = 'Prices are temporarily unavailable.'; }
   }
