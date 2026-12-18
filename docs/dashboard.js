@@ -91,7 +91,7 @@
   setInterval(() => { if (follow && !document.hidden) latest(); }, 60000);
 
   document.querySelectorAll('.switch').forEach(group => {
-    const cards = group.previousElementSibling.children;
+    const cards = group.closest('section').querySelectorAll('.cams article[data-camera]');
     const buttons = [...group.children];
     const key = 'rain-watch.camera.' + cards[0].dataset.camera;
     function select(id) {
@@ -103,7 +103,7 @@
     }
     try {
       const saved = localStorage.getItem(key);
-      if ([...cards].some(card => card.dataset.camera === saved)) select(saved);
+      if (saved && [...cards].some(card => card.dataset.camera === saved)) select(saved);
     } catch { /* Storage may be blocked in private browsing. */ }
     buttons.forEach((button, index) => {
       button.onclick = () => {
