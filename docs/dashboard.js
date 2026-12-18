@@ -93,11 +93,24 @@
   document.querySelectorAll('.switch').forEach(group => {
     const cards = group.previousElementSibling.children;
     const buttons = [...group.children];
-    buttons.forEach((button, index) => {
-      button.onclick = () => buttons.forEach((item, i) => {
-        cards[i].hidden = i !== index;
-        item.setAttribute('aria-pressed', i === index);
+    const key = 'rain-watch.camera.' + cards[0].dataset.camera;
+    function select(id) {
+      buttons.forEach((item, i) => {
+        const selected = cards[i].dataset.camera === id;
+        cards[i].hidden = !selected;
+        item.setAttribute('aria-pressed', String(selected));
       });
+    }
+    try {
+      const saved = localStorage.getItem(key);
+      if ([...cards].some(card => card.dataset.camera === saved)) select(saved);
+    } catch { /* Storage may be blocked in private browsing. */ }
+    buttons.forEach((button, index) => {
+      button.onclick = () => {
+        const id = cards[index].dataset.camera;
+        select(id);
+        try { localStorage.setItem(key, id); } catch { /* Keep this session usable. */ }
+      };
     });
   });
 
