@@ -2,14 +2,14 @@
 <html lang="en"><head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>JomLah · Woodlands &amp; Tuas</title>
+<title>JomLah · Travel overview</title>
 <script src="theme.js?v=2"></script>
 <link rel="stylesheet" href="dashboard.css?v=9">
-<link rel="stylesheet" href="hub.css">
-<script defer src="dashboard.js?v=8"></script><script defer src="crossings.js?v=3"></script></head>
+<link rel="stylesheet" href="hub.css?v=2">
+<script defer src="dashboard.js?v=9"></script><script defer src="crossings.js?v=4"></script></head>
 <body>
 <header>
-  <div><small>SINGAPORE &nbsp; / &nbsp; JOHOR</small><h1>JomLah</h1></div>
+  <div><small>SINGAPORE &amp; JOHOR</small><h1>JomLah</h1></div>
   <div class="theme" role="group" aria-label="Appearance">
     <button data-mode="light"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.5 1.5m11 11L19 19M5 19l1.5-1.5m11-11L19 5"/></svg>Light</button>
     <button data-mode="dark"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20.5 14A9 9 0 0 1 10 3.5 9 9 0 1 0 20.5 14Z"/></svg>Dark</button>
@@ -18,8 +18,9 @@
     <svg width="24" height="24" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
   </button>
   <nav popover id="travel-menu" aria-label="Destinations">
-    <a href="#sg">Singapore</a>
-    <a href="#jb">Malaysia</a>
+    <a href='./'>Travel overview</a>
+    <a href='singapore.html'>Singapore</a>
+    <a href="malaysia.html">Malaysia</a>
     <a href="bus.html?v=3">Singapore buses</a>
     <a href="jb.html?v=3">Johor Bahru buses</a>
   </nav>
@@ -30,21 +31,14 @@
     <symbol id="pin" viewBox="0 0 24 24"><path d="M20 10q0 5-8 12Q4 15 4 10a8 8 0 1 1 16 0Z"/><circle cx="12" cy="10" r="3"/></symbol>
     <symbol id="coach" viewBox="0 0 24 24"><rect x="4" y="3" width="16" height="16" rx="4"/><path d="M4 7h16M4 13h16M7 19v2m10-2v2M8 16h1m6 0h1"/></symbol>
   </svg>
-  <a href="#sg"><svg aria-hidden="true"><use href="#pin"/></svg>Singapore<span>Local weather</span></a>
-  <a href="#jb"><svg aria-hidden="true"><use href="#pin"/></svg>Malaysia<span>Johor Bahru weather</span></a>
+  <a href="singapore.html"><svg aria-hidden="true"><use href="#pin"/></svg>Singapore<span>Cameras &amp; radar</span></a>
+  <a href="malaysia.html"><svg aria-hidden="true"><use href="#pin"/></svg>Malaysia<span>JB weather, radar &amp; cameras</span></a>
   <a href="bus.html?v=3"><svg aria-hidden="true"><use href="#coach"/></svg>Singapore buses<span>Stops &amp; arrivals</span></a>
   <a href="jb.html?v=3"><svg aria-hidden="true"><use href="#coach"/></svg>Johor Bahru buses<span>Stops &amp; schedules</span></a>
 </nav>
-{alert}
-<main>
-<aside>
-  <section class="city" id="sg">
-    <div class="row"><h2>Singapore</h2><small>SG</small></div>
-    <div class="reading"><b>{temperature}</b><span aria-hidden="true">{icon}</span></div>
-    <strong>{forecast}</strong>
-    <p>{humidity}{updated}</p>
-  </section>
-  <section id="fx">
+
+<section id="driving"><h2>Estimated driving times</h2><div id="routes">Checking crossings…</div></section>
+<main class="overview"><section id="fx">
     <h2>Exchange rates</h2>
     <table aria-label="Exchange rates per one unit">
       <tbody>
@@ -61,63 +55,6 @@
     <p>Per litre. Malaysia RON 97 is the grade available to foreign-registered cars.</p>
     <p><a href="https://www.motorist.sg/petrol-prices">Singapore prices</a> · <a href="https://www.motorist.my/petrol-prices">Malaysia prices</a></p>
   </section>
-  <section class="city" id="jb">
-    <div class="row"><h2>Johor Bahru</h2><small>MY</small></div>
-    <div class="reading"><b>—</b><span aria-hidden="true"></span></div>
-    <strong>Checking weather…</strong>
-    <p></p>
-    <a href="https://open-meteo.com/">Open-Meteo →</a>
-  </section>
-</aside>
-<div class="views">
-<section>
-  <div class="row"><h2>Woodlands Causeway</h2><button id="refresh" type="button">↻ Refresh cameras</button></div>
-  <div class="cams">
-    <div class="eta" aria-label="Estimated driving times"></div>
-    <article data-camera="2701" data-johor="top-left">
-      <img alt="Woodlands · Causeway" hidden>
-      <span>Checking…</span>
-    </article>
-    <article data-camera="2702" data-johor="bottom-right" hidden>
-      <img alt="Woodlands · BKE approach" hidden>
-      <span>Checking…</span>
-    </article>
-  </div>
-  <div class="switch"><button aria-pressed="true">Causeway</button><button aria-pressed="false">BKE approach</button></div>
-</section>
-<section>
-  <h2>Tuas Second Link</h2>
-  <div class="cams">
-    <div class="eta" aria-label="Estimated driving times"></div>
-    <article data-camera="4703" data-johor="bottom-left">
-      <img alt="Tuas · Second Link" hidden>
-      <span>Checking…</span>
-    </article>
-    <article data-camera="4713" data-johor="top-right" hidden>
-      <img alt="Tuas · AYE approach" hidden>
-      <span>Checking…</span>
-    </article>
-    <article data-camera="4712" data-johor="bottom-left" hidden>
-      <img alt="Tuas · Tuas queues" hidden>
-      <span>Checking…</span>
-    </article>
-  </div>
-  <div class="switch"><button aria-pressed="true">Second Link</button><button aria-pressed="false">AYE approach</button><button aria-pressed="false">Tuas queues</button></div>
-</section>
-
-<section id="radar">
-  <div class="row"><h2>Singapore rain radar</h2></div>
-  <div class="coast"><img id="rain" hidden alt="Rain intensity over Singapore"><strong id="stamp">Checking radar…</strong></div>
-  <div class="row scale"><span>Light</span><i></i><span>Heavy</span></div>
-  <div class="row">
-    <button id="play" disabled>Play</button>
-    <input id="timeline" aria-label="Radar time" type="range" min="0" max="24" value="24" disabled>
-    <select id="times" aria-label="Select radar time" disabled></select>
-    <button id="latest">Latest</button>
-  </div>
-  <p id="notice">Loading the latest available observation…</p>
-</section>
-</div>
 </main>
 <footer>
   <span>© <span id="copyright-year"></span> JomLah</span>

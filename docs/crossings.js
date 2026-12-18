@@ -4,29 +4,25 @@
   let rows = [];
   function draw() {
     const now = Date.now()/1000;
-    document.querySelectorAll('.eta').forEach((box,i) => {
-      box.replaceChildren();
-      const recent = rows.filter(r => r.time <= now && now-r.time < 1800);
+    const recent = rows.filter(r => r.time <= now && now-r.time < 1800);
+    const summary = document.getElementById('routes');
+    if (summary) {
+      summary.replaceChildren();
       for (const direction of ['JB','SG']) {
-        const badge = document.createElement('div');
-        badge.dataset.destination = direction;
-        for (const route of [i,1-i]) {
-          const latest = recent.filter(r => r.camera === ids[route] && r[direction]).at(-1);
-          const line = document.createElement(route === i ? 'b' : 'span');
-          const destination = route === i ? 'to ' + direction : 'via ' + (route ? 'Tuas' : 'Woodlands');
-          line.textContent = latest ? latest[direction] + ' min ' + destination : '— ' + destination;
-          if (latest) {
-            const stamp = document.createElement('time');
-            stamp.textContent = clock.format(latest.time * 1000);
-            line.append(stamp);
-          } else {
-            line.append(' · unavailable');
-          }
-          badge.append(line);
-        }
-        box.append(badge);
+        const group = document.createElement('div');
+        const label = document.createElement('strong');
+        label.textContent = direction === 'JB' ? 'Entering Johor Bahru' : 'Entering Singapore';
+        group.append(label);
+        ids.forEach((id,i) => {
+          const row = recent.filter(r => r.camera === id && r[direction]).at(-1);
+          const route = document.createElement('div');
+          route.textContent = (i ? 'Tuas · ' : 'Woodlands · ') +
+            (row ? row[direction] + ' min at ' + clock.format(row.time * 1000) : 'Unavailable');
+          group.append(route);
+        });
+        summary.append(group);
       }
-    });
+    }
   }
   async function refresh() {
     try {

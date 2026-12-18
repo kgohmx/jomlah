@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>JomLah · Johor Bahru</title>
+<script src="theme.js?v=2"></script>
+<link rel="stylesheet" href="dashboard.css?v=9">
+<link rel="stylesheet" href="hub.css">
+<script defer src="malaysia.js"></script></head>
+<body>
+<header>
+  <div><small>MALAYSIA</small><h1><a href="./">JomLah</a></h1></div>
+  <div class="theme" role="group" aria-label="Appearance">
+    <button data-mode="light"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.5 1.5m11 11L19 19M5 19l1.5-1.5m11-11L19 5"/></svg>Light</button>
+    <button data-mode="dark"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20.5 14A9 9 0 0 1 10 3.5 9 9 0 1 0 20.5 14Z"/></svg>Dark</button>
+  </div>
+  <button class="site-toggle" aria-label="Travel menu" popovertarget="travel-menu">
+    <svg width="24" height="24" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+  </button>
+  <nav popover id="travel-menu" aria-label="Destinations">
+    <a href='./'>Travel overview</a>
+    <a href='singapore.html'>Singapore</a>
+    <a href="malaysia.html" aria-current="page">Malaysia</a>
+    <a href="bus.html?v=3">Singapore buses</a>
+    <a href="jb.html?v=3">Johor Bahru buses</a>
+  </nav>
+</header>
+<main>
+<aside>
+  <section class="city" id="jb">
+    <div class="row"><h2>Johor Bahru</h2><small>MY</small></div>
+    <div class="reading"><b>—</b><span aria-hidden="true"></span></div>
+    <strong>Checking weather…</strong>
+    <p></p>
+    <a href="https://open-meteo.com/">Open-Meteo →</a>
+  </section>
+</aside>
+<div class="views">
+<section>
+  <h2>Johor Bahru · Causeway</h2>
+  <p>Camera views unavailable</p>
+  <p>Johor Bahru City Council lists two views of the Jalan Jim Quee approach to CIQ (L22 C1 and C2). We can’t verify a live feed here.</p>
+  <a href="https://www.mbjb.gov.my/ms/sistem-trafik">MBJB traffic camera information →</a>
+</section>
+<section style="grid-column:1/-1">
+  <h2>Tanjung Kupang · Second Link</h2>
+  <p>Camera view unavailable</p>
+  <p>PLUS operates CCTV along the Second Link. We haven’t verified a public feed for this checkpoint.</p>
+  <a href="https://www.plus.com.my/our-expressways/">PLUS expressway information →</a>
+</section>
+<section style="grid-column:1/-1">
+  <h2>Johor Bahru rain radar</h2>
+  <iframe title="Windy rain radar over southern Johor" style="width:100%;height:390px;border:0;border-radius:12px" src="https://embed.windy.com/embed2.html?lat=1.55&amp;lon=103.72&amp;zoom=9&amp;level=surface&amp;overlay=radar&amp;product=radar"></iframe>
+  <a href="https://www.windy.com/-Weather-radar-radar?radar,1.55,103.72,9">Open radar on Windy →</a>
+</section></div>
+</main>
+</body></html>
