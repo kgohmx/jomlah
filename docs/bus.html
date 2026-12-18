@@ -1,0 +1,40 @@
+﻿<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Singapore buses · JomLah</title>
+<script src="theme.js"></script>
+<link rel="stylesheet" href="dashboard.css?v=8">
+<style>
+body{max-width:780px}
+main{display:block}
+section{margin-bottom:16px}
+input{width:100%;padding:12px;font:inherit;border-radius:9px;border:1px solid var(--border);background:var(--page);color:inherit;margin-top:8px}
+#locate{background:var(--active);color:var(--ink)}
+#matches button{display:block;text-align:left;width:100%;margin-top:6px}
+p,td span,th span{color:var(--muted);font-size:13px;font-weight:400}
+td span,th span{display:block}
+th{width:42%;font-size:18px}
+td{width:19%;vertical-align:top;font-weight:700}
+h2{margin:4px 0}
+</style>
+<script defer src="bus.js"></script></head>
+<body>
+<header><div><a href="./">← JomLah</a><h1>Singapore buses</h1></div>
+<div><button data-mode="light">Light</button> <button data-mode="dark">Dark</button></div></header>
+<main>
+<section>
+<div class="row"><button id="locate" disabled>Use my location</button><button id="refresh" hidden>Refresh arrivals</button></div>
+<p>Find the three closest stops within 1 km. Coordinates stay on this device. Only stop codes go to ArriveLah.</p>
+<label for="query">Search all stops</label>
+<input type="search" id="query" placeholder="Stop code, name or road" disabled>
+<p role="status" id="status">Loading Singapore stops…</p>
+<button id="retry" hidden>Retry loading stops</button>
+<div id="matches"></div>
+</section>
+<div id="results"></div>
+</main>
+<footer>© LTA · Estimates in minutes · Refreshes every 30 seconds
+<a href="https://github.com/cheeaun/sgbusdata">SG Bus Data</a>
+<a href="https://github.com/cheeaun/arrivelah">ArriveLah</a></footer>
+</body></html>

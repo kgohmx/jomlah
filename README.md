@@ -35,3 +35,11 @@ Open [localhost:3000](http://localhost:3000/). To preview the last generated das
 Edit `dashboard.html` for the layout. The generator overwrites `docs/index.html` and appends weather observations to `data/rain_watch_log.csv`. The browser loads the styles and scripts from `docs/`. Currency extraction and caching live in `exchange.py`.
 
 GitHub Pages serves `/docs` on `main`. To regenerate the dashboard manually, open **Actions → JomLah → Run workflow**. The workflow needs write access to commit the generated files.
+
+## Singapore buses
+
+Open [Singapore buses](docs/bus.html) over HTTPS or localhost. Choose location for the three nearest stops within 1 km, or search by name, road or five-digit code. Distances are straight-line estimates. The browser sends stop codes to [ArriveLah](https://github.com/cheeaun/arrivelah) and uses the [SG Bus Data directory](https://github.com/cheeaun/sgbusdata) derived from LTA. Directory coverage depends on upstream updates. A dash means no current estimate.
+
+No project key is required. While visible, the page requests each displayed stop every 30 seconds (up to six scheduled calls per minute per tab). HTTP 429 pauses automatic arrivals until manual refresh. The shared proxy has no verified quota or reset schedule. For dedicated capacity, register at [LTA DataMall](https://datamall.lta.gov.sg/), configure AccountKey on a server, and proxy v3/BusArrival with the ArriveLah response format. Never put credentials in Pages assets.
+
+The nearby flow follows [MyTransport.SG](https://apps.apple.com/sg/app/mytransport-sg/id1306661188) and [Singabus](https://apps.apple.com/us/app/singabus-bus-timing-mrt/id1044984870). Quick stop search follows [SG Bus Leh](https://apps.apple.com/us/app/sg-bus-leh/id6761675749).
