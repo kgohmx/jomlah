@@ -27,9 +27,14 @@ def build(feed):
         if r["service_id"] != "ALLDAY":
             raise ValueError("Review new service calendar")
         trips[r["trip_id"]] = routes[r["route_id"]] + " · " + r["trip_headsign"]
-    stops = {r["stop_id"]: dict(code=r["stop_code"] or r["stop_id"], name=r["stop_name"],
-                                 lat=float(r["stop_lat"]), lon=float(r["stop_lon"]), times={})
-             for r in rows("stops")}
+    stops = {}
+    for r in rows("stops"):
+        stop = dict(code=r["stop_code"] or r["stop_id"], name=r["stop_name"],
+                    lat=float(r["stop_lat"]), lon=float(r["stop_lon"]), times={})
+        road, separator, _ = r.get("stop_desc", "").partition("- Johor ")
+        if separator and road.startswith(("Jalan ", "Lebuhraya ", "Persiaran ")):
+            stop["road"] = road.strip()
+        stops[r["stop_id"]] = stop
     for r in rows("stop_times"):
         if r["pickup_type"] == "1":
             continue

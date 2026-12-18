@@ -61,42 +61,44 @@ function render() {
     const date = new Date(d * 86400000).toISOString().slice(0,10).replaceAll("-", "");
     return date >= feed.start && date <= feed.end;
   };
-  if (!valid(day)) {
-    add(results, "p", "No current timetable. Stop search is still available.");
-    for (const label of selected) add(results, "h2", label.title);
-    return;
-  }
-  for (const {stop, title} of selected) {
-    add(results, "h2", title);
-    let count = 0;
-    for (const [route, times] of Object.entries(stop.times).sort()) {
-      const minutes = [];
-      let next = Infinity;
-      for (const d of [day-1, day, day+1].filter(valid)) {
-        for (const time of times) {
-          const delta = d * 86400 + time - now;
-          if (delta >= 0) next = Math.min(next, d * 86400 + time);
-          if (delta >= 0 && delta <= 7200) minutes.push(Math.ceil(delta / 60));
-        }
-      }
-      const row = add(results, "article", "");
-      const [number, destination] = route.split(" · ");
-      add(row, "b", number);
-      row.append(" " + destination);
-      if (!minutes.length) {
-        if (Number.isFinite(next)) {
-          const clock = new Date(next * 1000).toISOString().slice(11,16);
-          add(row, "small", " ? Next " + clock + (next >= (day+1)*86400 ? " tomorrow" : ""));
-        }
-        continue;
-      }
-      add(row, "strong", minutes.sort((a,b) => a-b).slice(0,3).map(m => m + " min").join(" · "));
-      count++;
+  for (const {stop, distance} of selected) {
+    const card = add(results, "section", "");
+    add(card, "small", stop.code + (distance == null ? "" : " · " + Math.round(distance) + " m"));
+    add(card, "h2", stop.name);
+    add(card, "div", stop.road || "Road unavailable");
+    if (!valid(day)) {
+      add(card, "p", "No current timetable.");
+      continue;
     }
-    if (!count) add(results, "p", "No scheduled arrivals listed within 2 hours.");
+    add(card, "p", "Next scheduled arrivals · MYT");
+    const table = add(card, "table", "");
+    const days = [day-1, day, day+1].filter(valid);
+    for (const [route, times] of Object.entries(stop.times).sort()) {
+      const upcoming = new Set();
+      for (const d of days) {
+        for (const time of times) {
+          const arrival = d * 86400 + time;
+          if (arrival >= now && arrival < (day+2)*86400) upcoming.add(Math.floor(arrival / 60));
+        }
+      }
+      const minutes = [...upcoming].sort((a,b) => a-b).slice(0,3);
+      const row = add(table, "tr", "");
+      const [number, headsign] = route.split(" · ");
+      const heading = add(row, "th", number);
+      heading.scope = "row";
+      const path = headsign.trim().replace(/ \d+\.0$/, "").split(" - ");
+      const destination = path.pop();
+      const via = path.slice(1).join(", ");
+      add(heading, "span", "To " + destination + (via ? " via " + via : ""));
+      for (let i = 0; i < 3; i++) {
+        const minute = minutes[i];
+        const cell = add(row, "td", minute == null ? "—" :
+          new Date(minute * 60000).toISOString().slice(11,16));
+        if (minute >= (day+1)*1440) add(cell, "small", "+1 day");
+      }
+    }
   }
 }
-
 function reset(message) {
   highlight?.remove();
   highlight = null;
@@ -151,7 +153,7 @@ function mapError(error) {
 
 try { initMap(); } catch (error) { mapError(error); }
 
-fetch("jb.json").then(response => {
+fetch("jb.json?v=4").then(response => {
   if (!response.ok) throw Error();
   return response.json();
 }).then(data => {

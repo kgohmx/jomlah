@@ -18,10 +18,18 @@ section{margin-bottom:16px}
 input{width:100%;padding:12px;font:inherit;border-radius:9px;border:1px solid var(--border);background:var(--page);color:inherit;margin-top:8px}
 #locate{background:var(--active);color:var(--ink)}
 #matches button{display:block;text-align:left;width:100%;margin-top:6px}
-p,small{color:var(--muted)} h2{font-size:18px} article{border-top:1px solid var(--border);padding:10px 0} strong{display:block;margin-top:6px}</style>
+p,small,th span{color:var(--muted);font-size:13px}
+h2{margin:4px 0;font-size:18px}
+table{table-layout:fixed}
+th{width:42%;font-size:18px;padding-right:5px;overflow-wrap:anywhere}
+th span{display:block;font-weight:400}
+td{vertical-align:top;font-weight:700;white-space:nowrap}
+td small{display:block;font-weight:400}
+@media(max-width:360px){td{font-size:13px}}
+</style>
 <link rel="stylesheet" href="leaflet/leaflet.css">
 <script defer src="leaflet/leaflet.js"></script>
-<script defer src="jb.js?v=3"></script></head>
+<script defer src="jb.js?v=4"></script></head>
 <body>
 <header><div><a href="./">← JomLah</a><h1>Johor Bahru buses</h1></div>
 <div><button data-mode="light">Light</button> <button data-mode="dark">Dark</button></div>  <button class="site-toggle" aria-label="Travel menu" popovertarget="travel-menu">
@@ -51,6 +59,6 @@ p,small{color:var(--muted)} h2{font-size:18px} article{border-top:1px solid var(
 </section>
 <section><b>Scheduled arrivals · Live predictions unavailable</b>
 <p id="dates"></p>
-<div id="results"></div></section>
+</section><div id="results"></div>
 <p>Adapted from <a href="https://developer.data.gov.my/realtime-api/gtfs-static">BAS.MY Johor Bahru via data.gov.my</a> · <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>. Other operators and cross-border services are outside this feed.</p>
 </main></body></html>
