@@ -1,6 +1,6 @@
 # JamLah
 
-[Open JamLah](https://kgohmx.github.io/rain-watch/) to check the Woodlands Causeway and Tuas Second Link before travelling between Singapore and Johor Bahru.
+[Open JamLah](https://kgohmx.github.io/jamlah/) to check the Woodlands Causeway and Tuas Second Link before travelling between Singapore and Johor Bahru.
 
 ## Plan a crossing
 
