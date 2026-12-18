@@ -61,7 +61,7 @@ def inspect_frame(frame, camera):
 
 def collect(frames=None):
     path = Path('docs/crossings.json')
-    cutoff = datetime.now(SGT).timestamp() - 9 * 86400
+    cutoff = datetime.now(SGT).timestamp() - 30 * 60
     rows = json.loads(path.read_text()) if path.exists() else []
     history = {(r['camera'],r['time']): r for r in rows if r['time'] > cutoff}
     for camera in REGIONS:

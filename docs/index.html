@@ -4,8 +4,8 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>JamLah · Woodlands &amp; Tuas</title>
 <script src="theme.js"></script>
-<link rel="stylesheet" href="dashboard.css?v=7">
-<script defer src="dashboard.js?v=7"></script><script defer src="crossings.js?v=2"></script></head>
+<link rel="stylesheet" href="dashboard.css?v=8">
+<script defer src="dashboard.js?v=7"></script><script defer src="crossings.js?v=3"></script></head>
 <body>
 <header>
   <div><small>SINGAPORE &nbsp; / &nbsp; JOHOR</small><h1>JamLah</h1></div>
@@ -47,11 +47,11 @@
   <h2>Woodlands Causeway</h2>
   <div class="cams">
     <div class="eta" aria-label="Estimated driving times"></div>
-    <article data-camera="2701">
+    <article data-camera="2701" data-johor="top-left">
       <img alt="Woodlands · Causeway" hidden>
       <span>Checking…</span>
     </article>
-    <article data-camera="2702" hidden>
+    <article data-camera="2702" data-johor="bottom-right" hidden>
       <img alt="Woodlands · BKE approach" hidden>
       <span>Checking…</span>
     </article>
@@ -64,15 +64,15 @@
   <h2>Tuas Second Link</h2>
   <div class="cams">
     <div class="eta" aria-label="Estimated driving times"></div>
-    <article data-camera="4703">
+    <article data-camera="4703" data-johor="bottom-left">
       <img alt="Tuas · Second Link" hidden>
       <span>Checking…</span>
     </article>
-    <article data-camera="4713" hidden>
+    <article data-camera="4713" data-johor="top-right" hidden>
       <img alt="Tuas · AYE approach" hidden>
       <span>Checking…</span>
     </article>
-    <article data-camera="4712" hidden>
+    <article data-camera="4712" data-johor="bottom-left" hidden>
       <img alt="Tuas · Tuas queues" hidden>
       <span>Checking…</span>
     </article>
@@ -96,12 +96,6 @@
 </section>
 </div>
 </main>
-<details id="trends">
-  <summary>Crossing times · Today vs last week</summary>
-  <div class="row"><b>Woodlands</b><b>Tuas</b> · Dotted lines show last week</div>
-  <div id="charts"></div>
-  <p>Jalanow driving estimates in minutes, SGT. Gaps indicate missing observations. Immigration waits may vary.</p>
-</details>
 <footer>
   <div><a href="https://onemotoring.lta.gov.sg/content/onemotoring/home.html">LTA cameras</a> · Every 2 min &nbsp; / &nbsp; <a href="https://www.weather.gov.sg/weather-rain-area-50km/">MSS radar</a> · Every 5 min &nbsp; / &nbsp; SGT</div>
   <div><a href="https://www.trafficiti.com/johor-bahru/">JB road cameras →</a> &nbsp; · &nbsp; <a href="tel:+6568630117">ICA traffic hotline · 6863 0117</a></div>

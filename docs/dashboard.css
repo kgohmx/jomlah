@@ -110,19 +110,18 @@ td b{font-weight:500}
 .cams article span{top:7px;bottom:auto;font-size:clamp(10px,2.6cqw,13px);padding:3px 6px}
 .eta{position:absolute;inset:0;pointer-events:none;z-index:1;color:white}
 .eta div{position:absolute;background:#071522db;border-radius:8px;padding:6px 9px;font-size:clamp(11px,3.3cqw,16px)}
-.eta div:first-child{top:8%;left:2%}
-.eta div:last-child{bottom:4%;right:2%}
+/* Anchor each destination to the visible camera's road orientation. */
+.cams:has([data-johor="top-left"]:not([hidden])) [data-destination="JB"],
+.cams:has([data-johor="bottom-right"]:not([hidden])) [data-destination="SG"]{top:8%;left:2%}
+.cams:has([data-johor="top-left"]:not([hidden])) [data-destination="SG"],
+.cams:has([data-johor="bottom-right"]:not([hidden])) [data-destination="JB"]{bottom:4%;right:2%}
+.cams:has([data-johor="top-right"]:not([hidden])) [data-destination="JB"],
+.cams:has([data-johor="bottom-left"]:not([hidden])) [data-destination="SG"]{top:4%;right:2%}
+.cams:has([data-johor="top-right"]:not([hidden])) [data-destination="SG"],
+.cams:has([data-johor="bottom-left"]:not([hidden])) [data-destination="JB"]{bottom:4%;left:2%}
+.cams article:is([data-johor="top-right"],[data-johor="bottom-left"]) span{top:auto;bottom:7px}
 .eta b,.eta span{display:flex;align-items:center;justify-content:space-between;gap:10px}
 .eta b{font-size:1.22em}
 .eta span{color:#cce5ff}
 .eta time{font-size:11px;font-weight:400;color:#d0dfed}
-@container(max-width:540px){.eta div:first-child{top:30px}.eta div{padding:4px 7px}}
-#trends{margin-top:16px;padding:16px;border:1px solid var(--border);border-radius:14px;background:var(--surface);font-size:13px}
-#trends summary{cursor:pointer;font-weight:650;font-size:16px}
-#trends .row{justify-content:flex-start;margin:15px 0}
-#charts{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,380px),1fr));gap:16px}
-#charts svg{display:block;width:100%;fill:currentColor}
-#charts path{stroke:currentColor;fill:none}
-#charts .route0,#trends b:first-child{color:var(--link)}
-#charts .route1,#trends b:nth-child(2){color:#ad5210}
-html[data-theme=dark] #charts .route1,html[data-theme=dark] #trends b:nth-child(2){color:#ffbf65}
+@container(max-width:540px){.eta div{padding:4px 7px;font-size:clamp(10px,3.3cqw,14px)}.eta time{font-size:10px}.eta b,.eta span{gap:5px}}
