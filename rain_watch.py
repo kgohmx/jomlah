@@ -217,7 +217,9 @@ def update_fuel_prices():
                 self.rows, self.row, self.cell, self.parts = [], None, None, []
             def handle_starttag(self, tag, attrs):
                 if tag == "tr": self.row = []
-                elif tag in ("th", "td", "div") and self.row is not None: self.cell, self.parts = tag, []
+                elif tag in ("th", "td", "div") and (self.row is not None or tag == "div"):
+                    if self.row is None: self.row = []
+                    self.cell, self.parts = tag, []
             def handle_data(self, data):
                 if self.cell is not None: self.parts.append(data)
             def handle_endtag(self, tag):
@@ -231,8 +233,8 @@ def update_fuel_prices():
         sg_parser.feed(page.text)
         sg_prices = []
         for row in sg_parser.rows:
-            if row and row[0][0] == "td" and row[0][1] == "95":
-                sg_prices = [float(match[0]) for tag, value in row[1:]
+            if row and any(tag == "td" and value == "95" for tag, value in row):
+                sg_prices = [float(match[0]) for tag, value in row
                              if tag == "td" and (match := re.findall(r"[0-9]+\.[0-9]{2}", value))]
                 break
         my_page = requests.get("https://www.motorist.my/petrol-prices", timeout=15,
