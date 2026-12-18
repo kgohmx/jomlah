@@ -11,6 +11,8 @@ from html import escape
 from pathlib import Path
 import requests
 
+from exchange import refresh_google
+
 SGT = timezone(timedelta(hours=8))
 LOG_PATH = "data/rain_watch_log.csv"
 REPORT_PATH = "docs/index.html"
@@ -183,8 +185,11 @@ def log_run(areas, gauges, forecast_time, rainfall_time):
 
 
 def build_report(lightning_count, outlook, avg_temp, avg_humidity):
+    for base in ("SGD", "USD"):
+        refresh_google(Path(REPORT_PATH).with_name(f"{base.lower()}-myr.json"), base)
     template = Path(__file__).with_name("dashboard.html").read_text(encoding="utf-8")
     html = template.format(
+        icon=icon_for(outlook["forecast"]) if outlook else "",
         temperature=f"{avg_temp}°C" if avg_temp is not None else "",
         forecast=escape(outlook["forecast"]) if outlook else "Singapore",
         humidity=f"{avg_humidity}% humidity · " if avg_humidity is not None else "",

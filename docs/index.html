@@ -2,18 +2,50 @@
 <html lang="en"><head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Rain Watch SG · Woodlands &amp; Tuas</title>
-<link rel="stylesheet" href="dashboard.css?v=2">
-<script defer src="dashboard.js?v=3"></script></head>
+<title>JamLah · Woodlands &amp; Tuas</title>
+<script src="theme.js"></script>
+<link rel="stylesheet" href="dashboard.css?v=5">
+<script defer src="dashboard.js?v=5"></script></head>
 <body>
 <header>
-  <div><small>SINGAPORE &nbsp; / &nbsp; JOHOR</small><h1>Rain Watch SG</h1></div>
-  <div class="weather"><b>30.5°C</b><div>Thundery Showers<br><span>77% humidity · Updated 18 Dec, 17:11</span></div></div>
+  <div><small>SINGAPORE &nbsp; / &nbsp; JOHOR</small><h1>JamLah</h1></div>
+  <div class="theme" role="group" aria-label="Appearance">
+    <button data-mode="light"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.5 1.5m11 11L19 19M5 19l1.5-1.5m11-11L19 5"/></svg>Light</button>
+    <button data-mode="dark"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20.5 14A9 9 0 0 1 10 3.5 9 9 0 1 0 20.5 14Z"/></svg>Dark</button>
+  </div>
 </header>
 
 <main>
+<aside>
+  <section class="city">
+    <div class="row"><h2>Singapore</h2><small>SG</small></div>
+    <div class="reading"><b>30.6°C</b><span aria-hidden="true">⛈️</span></div>
+    <strong>Thundery Showers</strong>
+    <p>76% humidity · 18 Dec, 17:28</p>
+  </section>
+  <section id="fx">
+    <h2>Exchange rates</h2>
+    <table aria-label="Exchange rates per one unit">
+      <tbody>
+        <tr><th scope="row">SGD 1</th><td>MYR <b id="sgd-myr">—</b></td><td>USD <b id="sgd-usd">—</b></td></tr>
+        <tr><th scope="row">MYR 1</th><td>SGD <b id="myr-sgd">—</b></td><td>USD <b id="myr-usd">—</b></td></tr>
+        <tr><th scope="row">USD 1</th><td>MYR <b id="usd-myr">—</b></td><td>SGD <b id="usd-sgd">—</b></td></tr>
+      </tbody>
+    </table>
+    <p><a href="https://www.google.com/finance/quote/SGD-MYR?hl=en">Google Finance →</a> · Every 12h</p>
+    <span id="quote-time">Checking rates…</span>
+  </section>
+  <section class="city" id="jb">
+    <div class="row"><h2>Johor Bahru</h2><small>MY</small></div>
+    <div class="reading"><b>—</b><span aria-hidden="true"></span></div>
+    <strong>Checking weather…</strong>
+    <p></p>
+    <a href="https://open-meteo.com/">Open-Meteo →</a>
+  </section>
+</aside>
+<div class="views">
 <section>
-  <h2>Woodlands Checkpoint</h2>
+  <h2>Woodlands Causeway</h2>
   <div class="cams">
     <article data-camera="2701">
       <img alt="Woodlands · Causeway" hidden>
@@ -28,7 +60,7 @@
   <nav><a href="https://www.google.com/maps/dir/?api=1&amp;origin=Woodlands+Checkpoint+Singapore&amp;destination=JB+Sentral+Malaysia&amp;travelmode=driving">To JB →</a><a href="https://www.google.com/maps/dir/?api=1&amp;origin=JB+Sentral+Malaysia&amp;destination=Woodlands+Checkpoint+Singapore&amp;travelmode=driving">To Singapore →</a></nav>
 </section>
 <section>
-  <h2>Tuas Checkpoint</h2>
+  <h2>Tuas Second Link</h2>
   <div class="cams">
     <article data-camera="4703">
       <img alt="Tuas · Second Link" hidden>
@@ -59,6 +91,7 @@
   </div>
   <p id="notice">Loading the latest available observation…</p>
 </section>
+</div>
 </main>
 <footer>
   <div><a href="https://onemotoring.lta.gov.sg/content/onemotoring/home.html">LTA cameras</a> · Every 2 min &nbsp; / &nbsp; <a href="https://www.weather.gov.sg/weather-rain-area-50km/">MSS radar</a> · Every 5 min &nbsp; / &nbsp; SGT</div>

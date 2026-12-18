@@ -1,49 +1,107 @@
+:root {
+  color-scheme: light;
+  --page: #f1f5fb;
+  --text: #13243c;
+  --surface: #ffffff;
+  --border: #d8e1ed;
+  --control: #eaf0f8;
+  --active: #175cc0;
+  --ink: #ffffff;
+  --muted: #51647d;
+  --link: #1256b2;
+  --alert: #fff4d7;
+  --warning: #784409;
+}
+html[data-theme="dark"] {
+  color-scheme: dark;
+  --page: #10141f;
+  --text: #f2f5ff;
+  --surface: #1a2030;
+  --border: #313a50;
+  --control: #283349;
+  --active: #93ccff;
+  --ink: #0c213c;
+  --muted: #b0bed4;
+  --link: #95d3ff;
+  --alert: #46321c;
+  --warning: #ffda8b;
+}
 *{box-sizing:border-box}
-body{background:#08131d;color:#f4f8fb;font:15px/1.4 system-ui,sans-serif;margin:auto;max-width:1540px;padding:clamp(14px,3vw,48px)}
-header,footer,.weather,nav,.row,.switch{display:flex;align-items:center;gap:10px;justify-content:space-between;flex-wrap:wrap}
+body{background:var(--page);color:var(--text);font:15px/1.4 system-ui,sans-serif;margin:auto;max-width:1220px;padding:clamp(14px,3vw,48px)}
+header,footer,nav,.row,.switch{display:flex;align-items:center;gap:10px;justify-content:space-between;flex-wrap:wrap}
 header{margin-bottom:26px;gap:20px}
-small{color:#70dfc4;letter-spacing:2px;font-size:11px;font-weight:700}
+small{color:var(--link);letter-spacing:2px;font-size:11px;font-weight:700}
 h1,h2{margin:0;letter-spacing:-.04em}
 h1{font-size:36px}
 h2{font-size:21px;margin-bottom:14px}
-.weather{gap:16px;font-weight:600}
-.weather b{font-size:34px;letter-spacing:-1px}
-.weather span,footer,#notice,.scale{font-size:13px;color:#a6bbcc;font-weight:400}
-.alert{background:#46321c;color:#ffda8b;padding:12px;border-radius:8px}
-main{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
-section{background:#102130;border:1px solid #223b50;border-radius:16px;padding:16px}
+footer,#notice,.scale{font-size:13px;color:var(--muted);font-weight:400}
+.alert{background:var(--alert);color:var(--warning);padding:12px;border-radius:8px}
+main{display:grid;grid-template-columns:310px minmax(0,1fr);gap:16px}
+section{background:var(--surface);border:1px solid var(--border);border-radius:16px;padding:16px}
 .cams,.coast{position:relative;aspect-ratio:16/9;background:#07121a;border-radius:9px;overflow:hidden}
 .coast{background:#eee url(https://www.weather.gov.sg/wp-content/themes/wiptheme/assets/img/base-853.png) center/100% 100%}
 article,img{width:100%;height:100%}
 #rain{opacity:.7}
 article span,#stamp{position:absolute;bottom:8px;right:8px;font:500 12px system-ui;background:#061423dd;color:white;padding:5px 8px;border-radius:5px}
 .switch{margin:14px 0;gap:4px}
-button,select{cursor:pointer;background:#1b3549;color:#dfedf6;font:600 13px system-ui;border:0;border-radius:7px;padding:10px 8px}
+button,select{cursor:pointer;background:var(--control);color:var(--text);font:600 13px system-ui;border:0;border-radius:7px;padding:10px 8px}
+header>div:first-child{margin-right:auto}
 .switch button{flex:auto}
-button[aria-pressed=true],#play,button:hover{background:#77e3c9;color:#092231}
+button[aria-pressed=true],#play,button:hover{background:var(--active);color:var(--ink)}
 button:disabled{opacity:.6}
-a{color:#81e3ce;text-decoration:none}
+a{color:var(--link);text-decoration:none}
 a:hover{text-decoration:underline}
 nav{justify-content:flex-start;gap:22px;font-size:14px;font-weight:600;padding-top:6px}
 .scale{margin:10px 0;justify-content:center;font-size:12px}
 .scale i{width:42%;height:6px;border-radius:8px;background:linear-gradient(90deg,cyan,teal,lime,yellow,orange,red,#980028,magenta)}
-input{min-width:55px;flex:1;accent-color:#77e3c9}
+input{min-width:55px;flex:1;accent-color:var(--active)}
 #notice{margin:8px 0 0}
 footer{margin-top:18px}
-footer button{background:transparent;color:#b9cbda}
-@media(max-width:1150px){
- main{grid-template-columns:repeat(2,minmax(0,1fr))}
- #radar{grid-column:1/-1}
-}
+footer button{background:transparent;color:var(--muted)}
 @media(max-width:740px){
  body{max-width:580px}
  main{grid-template-columns:100%}
  header{gap:12px;margin-bottom:16px}
  h1{font-size:28px}
- .weather{font-size:14px;gap:10px}
- .weather b{font-size:26px}
- .weather span{font-size:12px}
  section{padding:12px}
  h2{font-size:19px;margin-bottom:10px}
  #timeline{order:-1;flex-basis:100%}
+}
+.theme{order:1;display:flex;padding:3px;border-radius:12px;background:var(--control)}
+.theme button{display:flex;align-items:center;gap:5px;min-height:38px;padding:8px 10px}
+.theme svg{width:17px;height:17px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round}
+.theme [aria-pressed=true]{background:var(--surface);color:var(--link);box-shadow:0 1px 5px #07132c29}
+:focus-visible{outline:3px solid var(--link);outline-offset:2px}
+aside,.views{display:grid;gap:16px;align-content:start;min-width:0}
+.views{grid-template-columns:repeat(2,minmax(0,1fr))}
+.views>section:first-child{grid-column:1/-1}
+.views>section:first-child nav{padding:0}
+aside section{padding:20px}
+aside h2{margin:0;font-size:19px}
+aside p,#quote-time,#jb a{font-size:13px;color:var(--muted);margin:8px 0 0}
+#jb a{display:inline-block;color:var(--link);margin-top:5px}
+.reading{display:flex;align-items:center;justify-content:space-between;font-size:48px;margin:8px 0}
+.reading b{font-weight:500;letter-spacing:-2px}
+.city small,th{color:var(--link)}
+html[data-theme="dark"] .city small,html[data-theme="dark"] th{color:#ffda67}
+table{width:100%;border-collapse:collapse;font-size:14px;font-variant-numeric:tabular-nums;margin:10px 0}
+td,th{padding:9px 0;border-bottom:1px solid var(--border)}
+th{text-align:left}
+td{text-align:right}
+td b{font-weight:500}
+#timeline{order:-1;flex-basis:100%}
+@media(max-width:1060px){
+ .views{grid-template-columns:100%}
+}
+@media(max-width:740px){
+ main,aside,.views{display:contents}
+ body{display:flex;flex-direction:column;gap:12px}
+ header{margin:0;gap:6px}
+ header,.alert{order:-3}
+ .views>section:first-child{order:-2}
+ .views>section:nth-child(2){order:-1}
+ aside section{padding:14px}
+ .reading{font-size:36px;margin:4px 0}
+ .theme button{flex-direction:column;font-size:11px;gap:2px}
+ h1{font-size:25px}small{letter-spacing:1px;font-size:10px}
 }

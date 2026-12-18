@@ -144,3 +144,72 @@
   cameras();
   setInterval(() => { if (!document.hidden) cameras(); }, 120000);
 })();
+
+(() => {
+  const caption = document.getElementById('quote-time');
+  const clock = new Intl.DateTimeFormat('en-GB', {
+    timeZone:'Asia/Singapore',day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'
+  });
+  const interval = 12 * 3600;
+  async function readRate(code) {
+    try {
+      const response = await fetch(code + '-myr.json', {cache:'no-store'});
+      if (!response.ok) return null;
+      const data = await response.json();
+      if (data.rate > 0 && data.checked && data.quoted) return data;
+    } catch { /* Allow the other currency to load independently. */ }
+    return null;
+  }
+  let next = 0;
+  async function update() {
+    if (Date.now() < next) return;
+    next = Date.now() + 900000;
+    const [sgd,usd] = await Promise.all(['sgd','usd'].map(readRate));
+    const prices = {sgd:sgd?.rate, usd:usd?.rate, myr:1};
+    document.querySelectorAll('#fx td b').forEach(cell => {
+      const [base,target] = cell.id.split('-');
+      const price = prices[base] / prices[target];
+      cell.textContent = Number.isFinite(price) ? price.toFixed(base === 'sgd' && target === 'myr' ? 4 : 2) : '—';
+    });
+    const quotes = [sgd,usd].filter(Boolean);
+    if (!quotes.length) {
+      caption.textContent = 'Rates unavailable';
+    } else {
+      const oldest = Math.min(...quotes.map(q => q.quoted));
+      const due = (Math.min(...quotes.map(q => q.checked)) + interval) * 1000;
+      const delayed = Date.now() >= due || Date.now() > (oldest + interval) * 1000;
+      caption.textContent = (delayed ? 'Older quote · ' : 'As of ') + clock.format(oldest*1000) + ' SGT';
+      if (quotes.length === 2 && due > Date.now()) next = due;
+    }
+    setTimeout(update, Math.max(1000, next - Date.now()));
+  }
+  document.addEventListener('visibilitychange', () => { if (!document.hidden) update(); });
+  update();
+
+  function conditions(code, day) {
+    if (code === 0) return ['Clear', day ? '☀️' : '🌙'];
+    if (code <= 2) return ['Partly cloudy', day ? '⛅' : '☁️'];
+    if (code === 3) return ['Overcast','☁️'];
+    if (code <= 48) return ['Fog','🌫️'];
+    if (code <= 57) return ['Drizzle','🌦️'];
+    if (code >= 95) return ['Thunderstorms','⛈️'];
+    return ['Rain','🌧️'];
+  }
+  async function johor() {
+    const node = selector => document.querySelector('#jb ' + selector);
+    try {
+      const response = await fetch('https://api.open-meteo.com/v1/forecast?latitude=1.46&longitude=103.76&current=temperature_2m,relative_humidity_2m,weather_code,wind_speed_10m,is_day&timezone=Asia%2FSingapore',
+        {signal:AbortSignal.timeout(12000)});
+      const {current} = await response.json();
+      const [text,icon] = conditions(current.weather_code,current.is_day);
+      node('b').textContent = current.temperature_2m.toFixed(1) + '°C';
+      node('.reading span').textContent = icon;
+      node('strong').textContent = text;
+      node('p').textContent = current.relative_humidity_2m + '% humidity · ' + clock.format(new Date(current.time + '+08:00'));
+    } catch {
+      node('strong').textContent = 'Weather update unavailable';
+    }
+  }
+  johor();
+  setInterval(() => { if (!document.hidden) johor(); }, 900000);
+})();
