@@ -4,7 +4,9 @@ Run with: pip install requests && python rain_watch.py
 """
 
 import csv
+import json
 import os
+import re
 from datetime import datetime, timedelta, timezone
 
 from html import escape
@@ -186,6 +188,7 @@ def log_run(areas, gauges, forecast_time, rainfall_time):
 
 def build_report(lightning_count, outlook, avg_temp, avg_humidity):
     refresh_google(Path(REPORT_PATH).with_name("sgd-myr.json"))
+    update_fuel_prices()
     template = Path(__file__).with_name("dashboard.html").read_text(encoding="utf-8")
     html = template.format(
         icon=icon_for(outlook["forecast"]) if outlook else "",
@@ -198,6 +201,34 @@ def build_report(lightning_count, outlook, avg_temp, avg_humidity):
     )
     Path(REPORT_PATH).parent.mkdir(parents=True, exist_ok=True)
     Path(REPORT_PATH).write_text(html, encoding="utf-8")
+
+
+def update_fuel_prices():
+    """Cache daily Motorist Singapore RON95 and Malaysia RON97 prices."""
+    path = Path(REPORT_PATH).with_name("fuel-prices.json")
+    headers = {"User-Agent": "Mozilla/5.0 JomLah/1.0"}
+    try:
+        sg = requests.get("https://www.motorist.sg/petrol-prices", headers=headers, timeout=15)
+        sg.raise_for_status()
+        my = requests.get("https://www.motorist.my/petrol-prices", headers=headers, timeout=15)
+        my.raise_for_status()
+        # Match table rows by grade and extract only the values from that row.
+        sg_row = re.search(r'<tr[^>]*>\s*<td[^>]*>\s*95\s*</td>(.*?)</tr>', sg.text, re.I | re.S)
+        sg_prices = re.findall(r'<td[^>]*>\s*\$([0-9]+\.[0-9]{2})\s*</td>', sg_row[1], re.I) if sg_row else []
+        my_match = re.search(r'<div class="spacing-grade">\s*RON\s*97\s*</div>\s*<div class="spacing-price[^>]*>\s*RM\s*([0-9]+\.[0-9]{2})\s*</div>', my.text, re.I)
+        rate_data = json.loads(Path(REPORT_PATH).with_name("sgd-myr.json").read_text(encoding="utf-8"))
+        rate = float(rate_data["rate"])
+        if not sg_prices or not my_match or rate <= 0:
+            raise ValueError("Motorist price rows were not found")
+        myr = float(my_match.group(1))
+        data = {"checked": int(datetime.now(timezone.utc).timestamp()), "source": "Motorist",
+                "prices": [{"label": "Singapore RON 95", "currency": "S$", "price": min(map(float, sg_prices))},
+                           {"label": "Malaysia RON 97", "currency": "RM", "price": myr}],
+                "exchange_sgd_myr": rate, "malaysia_sgd": myr / rate}
+        path.write_text(json.dumps(data) + "\n", encoding="utf-8")
+        print("Petrol prices updated:", data["prices"])
+    except (requests.RequestException, OSError, ValueError, KeyError, TypeError) as error:
+        print("Keeping last fuel prices:", error)
 
 
 def main():

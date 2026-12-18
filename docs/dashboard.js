@@ -207,4 +207,31 @@
   }
   johor();
   setInterval(() => { if (!document.hidden) johor(); }, 900000);
+
+  async function fuelPrices() {
+    const box = el('fuel-prices');
+    if (!box) return;
+    try {
+      const response = await fetch('fuel-prices.json', {cache:'no-store'});
+      if (!response.ok) throw Error();
+      const data = await response.json();
+      box.replaceChildren();
+      const table = document.createElement('table');
+      const body = document.createElement('tbody');
+      for (const item of data.prices) {
+        const row = document.createElement('tr');
+        const label = document.createElement('th'); label.scope = 'row'; label.textContent = item.label;
+        const price = document.createElement('td');
+        price.textContent = item.currency + item.price.toFixed(2) +
+          (item.currency === 'RM' ? ' (≈S$' + data.malaysia_sgd.toFixed(2) + ')' : '');
+        row.append(label, price); body.append(row);
+      }
+      table.append(body); box.append(table);
+      const stamp = document.createElement('p');
+      stamp.textContent = 'Checked ' + clock.format(data.checked * 1000) + ' SGT';
+      box.append(stamp);
+    } catch { box.textContent = 'Petrol prices temporarily unavailable.'; }
+  }
+  fuelPrices();
+  setInterval(() => { if (!document.hidden) fuelPrices(); }, 3600000);
 })();
