@@ -116,8 +116,8 @@
 
   async function cameras() {
     const button = el('refresh');
-    if (button.disabled) return;
-    button.disabled = true;
+    if (button?.disabled) return;
+    if (button) button.disabled = true;
     let data = [];
     try {
       const response = await fetch('https://api.data.gov.sg/v1/transport/traffic-images',
@@ -138,9 +138,9 @@
         caption.textContent = 'Camera unavailable';
       }
     }));
-    button.disabled = false;
+    if (button) button.disabled = false;
   }
-  el('refresh').onclick = cameras;
+  if (el('refresh')) el('refresh').onclick = cameras;
   cameras();
   setInterval(() => { if (!document.hidden) cameras(); }, 120000);
 })();
