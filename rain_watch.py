@@ -213,11 +213,10 @@ def update_fuel_prices():
         # Parse the semantic table rows. The summary markup and prose can change
         # independently of the grade/price cells used for the comparison.
 =======
-        page = requests.get("https://carsnap.sg/fuel-price", timeout=15,
+        page = requests.get("https://www.motorist.sg/petrol-prices", timeout=15,
                             headers={"User-Agent": "Mozilla/5.0 JomLah/1.0"})
         page.raise_for_status()
-        # Parse each source's price table by row labels. Prices may change
-        # independently of surrounding page copy.
+        # Parse the two Motorist fuel tables by grade labels.
 >>>>>>> 1989e0b (Fix fuel prices and phone location flow)
         from html.parser import HTMLParser
 
@@ -262,16 +261,16 @@ def update_fuel_prices():
         for row in sg_parser.rows:
             if row and row[0][0] == "td" and row[0][1] == "95":
                 sg_prices = [float(value) for tag, value in row[1:]
-                             if tag == "td" and re.fullmatch(r"[0-9]+\.[0-9]{2}", value)]
+                             if tag == "td" and re.search(r"[0-9]+\.[0-9]{2}", value)]
                 break
-        my_page = requests.get("https://carma.sg/tools/petrol-prices", timeout=15,
+        my_page = requests.get("https://www.motorist.my/petrol-prices", timeout=15,
                                headers={"User-Agent": "Mozilla/5.0"})
         my_page.raise_for_status()
         my_parser = PriceRows()
         my_parser.feed(my_page.text)
         malaysia_myr = malaysia_sgd = None
         for row in my_parser.rows:
-            if row and row[0][0] == "th" and re.fullmatch(r"RON\s*97", row[0][1], re.I):
+            if row and row[0][0] == "div" and re.fullmatch(r"RON\s*97", row[0][1], re.I):
                 values = [float(value) for tag, value in row[1:]
                           if tag == "td" and re.fullmatch(r"[0-9]+\.[0-9]{2}", value)]
                 if len(values) >= 2:
