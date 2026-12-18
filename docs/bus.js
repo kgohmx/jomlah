@@ -134,8 +134,11 @@ async function arrivals({stop, note, content}) {
       if (destination) add(heading, 'span', 'To ' + (stops.find(s => s.code === destination)?.name || destination));
       for (const bus of [service.next, service.next2, service.next3]) {
         const minutes = Math.floor((Date.parse(bus?.time) - Date.now()) / 60000);
-        const cell = add(row, 'td', !(minutes >= -1) ? '—' : minutes < 1 ? 'Due' : minutes);
-        if (minutes >= -1 && capacity[bus.load]) add(cell, 'span', capacity[bus.load]);
+        const cell = add(row, 'td');
+        add(cell, 'strong', !(minutes >= -1) ? '—' : minutes < 1 ? 'Due' : minutes + ' min');
+        if (minutes >= -1 && bus?.time) add(cell, 'span', new Date(bus.time).toLocaleTimeString('en-SG',
+          {timeZone:'Asia/Singapore', hour:'2-digit', minute:'2-digit'}));
+        if (minutes >= -1 && capacity[bus?.load]) add(cell, 'span', capacity[bus.load] + ' available');
       }
     }
   } catch {

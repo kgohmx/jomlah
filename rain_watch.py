@@ -207,10 +207,18 @@ def update_fuel_prices():
     """Cache latest Singapore RON95 and Malaysia RON97 pump prices."""
     path = Path(REPORT_PATH).with_name("fuel-prices.json")
     try:
+<<<<<<< HEAD
         page = requests.get("https://carma.sg/tools/petrol-prices", timeout=15)
         page.raise_for_status()
         # Parse the semantic table rows. The summary markup and prose can change
         # independently of the grade/price cells used for the comparison.
+=======
+        page = requests.get("https://carsnap.sg/fuel-price", timeout=15,
+                            headers={"User-Agent": "Mozilla/5.0 JomLah/1.0"})
+        page.raise_for_status()
+        # Parse each source's price table by row labels. Prices may change
+        # independently of surrounding page copy.
+>>>>>>> 1989e0b (Fix fuel prices and phone location flow)
         from html.parser import HTMLParser
 
         class PriceRows(HTMLParser):
@@ -229,6 +237,7 @@ def update_fuel_prices():
                 elif tag == "tr" and self.row is not None:
                     self.rows.append(self.row)
                     self.row = None
+<<<<<<< HEAD
         parser = PriceRows()
         parser.feed(page.text)
         parsed = {}
@@ -246,9 +255,36 @@ def update_fuel_prices():
         # SG operator prices. Malaysia's RON97 row gives MYR then converted SGD.
         singapore_sgd = min(parsed["95"])
         malaysia_myr = parsed["97"][0]
+=======
+        sg_parser = PriceRows()
+        sg_parser.feed(page.text)
+        sg_prices = []
+        for row in sg_parser.rows:
+            if row and row[0][0] == "td" and row[0][1] == "95":
+                sg_prices = [float(value) for tag, value in row[1:]
+                             if tag == "td" and re.fullmatch(r"[0-9]+\.[0-9]{2}", value)]
+                break
+        my_page = requests.get("https://carma.sg/tools/petrol-prices", timeout=15,
+                               headers={"User-Agent": "Mozilla/5.0"})
+        my_page.raise_for_status()
+        my_parser = PriceRows()
+        my_parser.feed(my_page.text)
+        malaysia_myr = malaysia_sgd = None
+        for row in my_parser.rows:
+            if row and row[0][0] == "th" and re.fullmatch(r"RON\s*97", row[0][1], re.I):
+                values = [float(value) for tag, value in row[1:]
+                          if tag == "td" and re.fullmatch(r"[0-9]+\.[0-9]{2}", value)]
+                if len(values) >= 2:
+                    malaysia_myr, malaysia_sgd = values[:2]
+                    break
+        rates = json.loads(Path(REPORT_PATH).with_name("sgd-myr.json").read_text())
+        if not sg_prices or malaysia_myr is None or rates["rate"] <= 0:
+            raise ValueError("Petrol price data format changed")
+        singapore_sgd = min(sg_prices)
+>>>>>>> 1989e0b (Fix fuel prices and phone location flow)
         checked = int(datetime.now(timezone.utc).timestamp())
-        malaysia_sgd = parsed["97"][1]
-        data = {"checked": checked, "source": "Carma", "prices": [
+
+        data = {"checked": checked, "source": "Carsnap and Carma", "prices": [
             {"label": "Singapore RON 95", "currency": "S$", "price": singapore_sgd},
             {"label": "Malaysia RON 97", "currency": "RM", "price": malaysia_myr}],
             "exchange_sgd_myr": rates["rate"], "malaysia_sgd": malaysia_sgd}
