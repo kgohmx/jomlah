@@ -8,15 +8,20 @@
 <style>
 #stop-map{height:clamp(280px,45vh,440px);border-radius:12px;isolation:isolate;color:#222}
 body{max-width:780px}
+header .site-toggle{order:0;padding:0;flex:none}
+@media(max-width:600px){
+  header>div:first-child{flex:1;min-width:0}
+  header>div:nth-child(2){order:1;width:100%}
+}
 main{display:block}
 section{margin-bottom:16px}
 input{width:100%;padding:12px;font:inherit;border-radius:9px;border:1px solid var(--border);background:var(--page);color:inherit;margin-top:8px}
 #locate{background:var(--active);color:var(--ink)}
 #matches button{display:block;text-align:left;width:100%;margin-top:6px}
 p,small{color:var(--muted)} h2{font-size:18px} article{border-top:1px solid var(--border);padding:10px 0} strong{display:block;margin-top:6px}</style>
-<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin="">
-<script defer src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script>
-<script defer src="jb.js?v=2"></script></head>
+<link rel="stylesheet" href="leaflet/leaflet.css">
+<script defer src="leaflet/leaflet.js"></script>
+<script defer src="jb.js?v=3"></script></head>
 <body>
 <header><div><a href="./">← JomLah</a><h1>Johor Bahru buses</h1></div>
 <div><button data-mode="light">Light</button> <button data-mode="dark">Dark</button></div>  <button class="site-toggle" aria-label="Travel menu" popovertarget="travel-menu">
@@ -25,22 +30,23 @@ p,small{color:var(--muted)} h2{font-size:18px} article{border-top:1px solid var(
   <nav popover id="travel-menu" aria-label="Destinations">
     <a href="./#sg">Singapore</a>
     <a href="./#jb">Malaysia</a>
-    <a href="bus.html">Singapore buses</a>
-    <a href="jb.html">Johor Bahru buses</a>
+    <a href="bus.html?v=3">Singapore buses</a>
+    <a href="jb.html?v=3">Johor Bahru buses</a>
   </nav>
 </header>
 <main>
+
+<section id="map-panel">
+<p>Drag or zoom the map. Tap a blue stop to see its schedule below.</p>
+<div id="stop-map" aria-label="Johor Bahru bus stops"></div>
+</section>
 <section>
-<button id="locate" disabled>Use my location</button>
-<p>Find up to three BAS.MY Johor Bahru stops within 1 km.</p>
-<label for="query">Search by stop name or code</label>
+<button id="locate" disabled>Find stops within 1 km</button>
+
+<label for="query">Or search by name or code and choose a stop</label>
 <input id="query" type="search" placeholder="JB Sentral" disabled>
 <p id="status" role="status">Loading stops…</p>
 <div id="matches"></div>
-</section>
-<section hidden id="map-panel">
-<p>Drag to pan and pinch or use +/− to zoom. Tap a stop for scheduled arrivals below.</p>
-<div id="stop-map" aria-label="Johor Bahru bus stops"></div>
 </section>
 <section><b>Scheduled arrivals · Live predictions unavailable</b>
 <p id="dates"></p>

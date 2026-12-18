@@ -8,6 +8,11 @@
 <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin="">
 <style>
 body{max-width:780px}
+header .site-toggle{order:0;padding:0;flex:none}
+@media(max-width:600px){
+  header>div:first-child{flex:1;min-width:0}
+  header>div:nth-child(2){order:1;width:100%}
+}
 main{display:block}
 section{margin-bottom:16px}
 input{width:100%;padding:12px;font:inherit;border-radius:9px;border:1px solid var(--border);background:var(--page);color:inherit;margin-top:8px}
@@ -39,8 +44,8 @@ h2{margin:4px 0}
   <nav popover id="travel-menu" aria-label="Destinations">
     <a href="./#sg">Singapore</a>
     <a href="./#jb">Malaysia</a>
-    <a href="bus.html">Singapore buses</a>
-    <a href="jb.html">Johor Bahru buses</a>
+    <a href="bus.html?v=3">Singapore buses</a>
+    <a href="jb.html?v=3">Johor Bahru buses</a>
   </nav>
 </header>
 <main>

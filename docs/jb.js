@@ -30,17 +30,19 @@ function selectStop(stop) {
   selected = [{stop, title:titleFor(stop)}];
   focusStop(stop);
   render();
-  byId("map-panel").scrollIntoView({block:"start"});
+  results.scrollIntoView({block:"start"});
 }
 
 function initMap() {
-  if (!window.L) return;
-  byId("map-panel").hidden = false;
+  if (!window.L) throw Error("Leaflet unavailable");
   map = L.map("stop-map", {preferCanvas:true, maxZoom:19}).setView([1.46352,103.76496], 16);
   L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png", {
     maxZoom:19,
     attribution:'&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'
   }).addTo(map);
+}
+
+function addStops() {
   for (const stop of feed.stops) {
     const label = document.createElement("span");
     label.textContent = titleFor(stop);
@@ -69,9 +71,11 @@ function render() {
     let count = 0;
     for (const [route, times] of Object.entries(stop.times).sort()) {
       const minutes = [];
+      let next = Infinity;
       for (const d of [day-1, day, day+1].filter(valid)) {
         for (const time of times) {
           const delta = d * 86400 + time - now;
+          if (delta >= 0) next = Math.min(next, d * 86400 + time);
           if (delta >= 0 && delta <= 7200) minutes.push(Math.ceil(delta / 60));
         }
       }
@@ -79,7 +83,13 @@ function render() {
       const [number, destination] = route.split(" · ");
       add(row, "b", number);
       row.append(" " + destination);
-      if (!minutes.length) continue;
+      if (!minutes.length) {
+        if (Number.isFinite(next)) {
+          const clock = new Date(next * 1000).toISOString().slice(11,16);
+          add(row, "small", " ? Next " + clock + (next >= (day+1)*86400 ? " tomorrow" : ""));
+        }
+        continue;
+      }
       add(row, "strong", minutes.sort((a,b) => a-b).slice(0,3).map(m => m + " min").join(" · "));
       count++;
     }
@@ -103,6 +113,8 @@ query.oninput = () => {
   reset("Enter a name or code, or use your location.");
   if (!term) return;
   const hits = feed.stops.filter(stop => titleFor(stop).toLowerCase().includes(term));
+  const exact = stop => stop.name.toLowerCase() === term || stop.code === term;
+  hits.sort((a,b) => Number(exact(b)) - Number(exact(a)));
   statusLine.textContent = hits.length ? "Choose a stop (up to 12 matches shown)." : "No matching BAS.MY JB stops.";
   for (const stop of hits.slice(0,12)) {
     const title = titleFor(stop);
@@ -131,6 +143,14 @@ locate.onclick = () => {
   }, fallback, {timeout:10000});
 };
 
+function mapError(error) {
+  map = null;
+  byId("map-panel").textContent = "Map unavailable. Search below and choose a stop for its schedule.";
+  console.warn(error);
+}
+
+try { initMap(); } catch (error) { mapError(error); }
+
 fetch("jb.json").then(response => {
   if (!response.ok) throw Error();
   return response.json();
@@ -141,11 +161,16 @@ fetch("jb.json").then(response => {
   reset("Enter a name or code, or use your location.");
   locate.disabled = query.disabled = false;
   setInterval(render, 30000);
-  try {
-    initMap();
-  } catch (error) {
-    map = null;
-    byId("map-panel").hidden = true;
-    console.warn(error);
+  const central = feed.stops.find(stop => stop.name === "JB Sentral");
+  if (central) {
+    selected = [{stop:central, title:titleFor(central)}];
+    statusLine.textContent = "Showing JB Sentral. Choose another stop to change the schedule.";
+    render();
+  }
+  if (map) {
+    try {
+      addStops();
+      if (central) focusStop(central);
+    } catch (error) { mapError(error); }
   }
 }).catch(() => { statusLine.textContent = "Stops unavailable. Reload to retry."; });
