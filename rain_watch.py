@@ -1,5 +1,5 @@
 """
-JomLah — NEA 2-hour forecast vs real rain-gauge readings, with checkpoint cameras.
+JomLah â€” NEA 2-hour forecast vs real rain-gauge readings, with checkpoint cameras.
 Run with: pip install requests && python rain_watch.py
 """
 
@@ -19,13 +19,13 @@ SGT = timezone(timedelta(hours=8))
 LOG_PATH = "data/rain_watch_log.csv"
 REPORT_PATH = "docs/index.html"
 ICONS = [
-    (["thunder"], "⛈️"),
-    (["heavy rain", "moderate rain"], "🌧️"),
-    (["rain", "shower", "drizzle"], "🌦️"),
-    (["hazy", "mist", "fog"], "🌫️"),
-    (["partly cloudy"], "⛅"),
-    (["cloudy", "overcast"], "☁️"),
-    (["fair", "sunny", "clear", "warm"], "☀️"),
+    (["thunder"], "â›ˆï¸"),
+    (["heavy rain", "moderate rain"], "ðŸŒ§ï¸"),
+    (["rain", "shower", "drizzle"], "ðŸŒ¦ï¸"),
+    (["hazy", "mist", "fog"], "ðŸŒ«ï¸"),
+    (["partly cloudy"], "â›…"),
+    (["cloudy", "overcast"], "â˜ï¸"),
+    (["fair", "sunny", "clear", "warm"], "â˜€ï¸"),
 ]
 
 
@@ -36,7 +36,7 @@ def fetch(url):
 
 
 def pick(d, *keys):
-    """NEA has changed field casing between camelCase and snake_case before —
+    """NEA has changed field casing between camelCase and snake_case before â€”
     try each spelling in turn."""
     for k in keys:
         if k in d:
@@ -49,7 +49,7 @@ def icon_for(text):
     for keywords, icon in ICONS:
         if any(k in t for k in keywords):
             return icon
-    return "❔"
+    return "â”"
 
 
 def get_forecast():
@@ -112,7 +112,7 @@ def get_humidity():
 
 def get_lightning_count():
     """Returns how many strikes were recorded in the last 30 minutes.
-    Best-effort — NEA's lightning feed schema is less predictable than the
+    Best-effort â€” NEA's lightning feed schema is less predictable than the
     others, so any parsing issue here just results in 0 rather than a crash."""
     try:
         data = fetch("https://api-open.data.gov.sg/v2/real-time/api/lightning")
@@ -192,9 +192,9 @@ def build_report(lightning_count, outlook, avg_temp, avg_humidity):
     template = Path(__file__).with_name("dashboard.html").read_text(encoding="utf-8")
     html = template.format(
         icon=icon_for(outlook["forecast"]) if outlook else "",
-        temperature=f"{avg_temp}°C" if avg_temp is not None else "",
+        temperature=f"{avg_temp}Â°C" if avg_temp is not None else "",
         forecast=escape(outlook["forecast"]) if outlook else "Singapore",
-        humidity=f"{avg_humidity}% humidity · " if avg_humidity is not None else "",
+        humidity=f"{avg_humidity}% humidity Â· " if avg_humidity is not None else "",
         updated=datetime.now(SGT).strftime("%d %b, %H:%M"),
         alert=(f'<p class="alert">Lightning strikes in the last 30 minutes: {lightning_count}. '
                'Suspend outdoor activities.</p>') if lightning_count else "",
@@ -242,14 +242,17 @@ def update_fuel_prices():
         my_parser.feed(my_page.text)
         rates = json.loads(Path(REPORT_PATH).with_name("sgd-myr.json").read_text())
         malaysia_myr = malaysia_sgd = None
-        for row in my_parser.rows:
-            if row and any(tag == "div" and re.fullmatch(r"RON\s*97", value, re.I) for tag, value in row):
-                values = [float(match.group(1)) for tag, value in row
-                          if tag == "div" and (match := re.search(r"RM\s*([0-9]+\.[0-9]{2})", value))]
-                if values:
-                    malaysia_myr = values[0]
-                    malaysia_sgd = malaysia_myr / rates["rate"] if rates.get("rate", 0) > 0 else None
+        my_flat = [(tag, value) for row in my_parser.rows for tag, value in row]
+        for index, (tag, value) in enumerate(my_flat):
+            if tag == "div" and value == "RON 97":
+                for next_tag, next_value in my_flat[index + 1:]:
+                    match = re.search(r"RM\s*([0-9]+\.[0-9]{2})", next_value)
+                    if match:
+                        malaysia_myr = float(match.group(1))
+                        break
+                if malaysia_myr is not None:
                     break
+        malaysia_sgd = malaysia_myr / rates["rate"] if malaysia_myr is not None and rates.get("rate", 0) > 0 else None
         if not sg_prices or malaysia_myr is None or rates["rate"] <= 0:
             raise ValueError("Petrol price data format changed")
         singapore_sgd = min(sg_prices)
