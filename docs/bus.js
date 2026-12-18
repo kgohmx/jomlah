@@ -34,6 +34,7 @@ function clearSelection() {
   clearTimeout(timer);
   selection = [];
   results.replaceChildren();
+  byId('legend').hidden = true;
   matches.replaceChildren();
   refresh.hidden = true;
   locate.disabled = false;
@@ -83,6 +84,7 @@ locate.onclick = () => {
 };
 
 function show(list) {
+  byId('legend').hidden = false;
   selection = list.map(stop => {
     const section = add(results, 'section');
     add(section, 'small', stop.code + (stop.metres == null ? '' : ' · ' + Math.round(stop.metres) + ' m'));
@@ -99,7 +101,12 @@ function show(list) {
   } else update();
 }
 
-const capacity = {SEA:'Seats available', SDA:'Standing room', LSD:'Limited standing room'};
+const capacity = {SEA:'Seats', SDA:'Standing only', LSD:'Packed'};
+for (const [code, label] of Object.entries(capacity)) {
+  const item = add(byId('legend'), 'span');
+  add(item, 'span').className = 'load ' + code;
+  item.append(label);
+}
 async function arrivals({stop, note, content}) {
   note.textContent = 'Checking arrivals…';
   try {
@@ -128,8 +135,14 @@ async function arrivals({stop, note, content}) {
           cell.textContent = '—';
           continue;
         }
+        if (capacity[bus.load]) {
+          const marker = add(cell, 'span');
+          marker.className = 'load ' + bus.load;
+          marker.title = capacity[bus.load];
+          marker.setAttribute('role', 'img');
+          marker.setAttribute('aria-label', marker.title);
+        }
         add(cell, 'strong', minutes < 1 ? 'Due' : minutes + ' min');
-        if (capacity[bus.load]) add(cell, 'span', capacity[bus.load]);
       }
     }
   } catch {
