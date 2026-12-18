@@ -49,7 +49,11 @@ def inspect_frame(frame, camera):
         # Require agreement across at least two contrast settings.
         values = [minutes(read_line(frame.crop(box), n), dest) for n in (232,242,245,246,248)]
         for value in values:
-            if value and values.count(value) >= 2 and all(v is None or v == value for v in values):
+            if not value:
+                continue
+            agree = values.count(value)
+            # A single noisy digit should not override four matching readings.
+            if agree >= 4 or (agree >= 2 and all(v in (None, value) for v in values)):
                 entry[dest] = value
                 break
     return entry
