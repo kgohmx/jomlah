@@ -209,7 +209,7 @@
   setInterval(() => { if (!document.hidden) johor(); }, 900000);
 
   async function fuelPrices() {
-    const box = el('fuel-prices');
+    const box = document.getElementById('fuel-prices');
     if (!box) return;
     try {
       const response = await fetch('fuel-prices.json', {cache:'no-store'});
