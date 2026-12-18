@@ -4,9 +4,9 @@
 
 ## Plan a crossing
 
-- **Traffic** — Switch between five timestamped [LTA cameras](https://onemotoring.lta.gov.sg/content/onemotoring/home.html). JamLah remembers your preferred view for each checkpoint. Direction links open Google Maps. Camera images show road conditions and cannot measure immigration waiting times.
+- **Traffic** — Switch between five timestamped [LTA cameras](https://onemotoring.lta.gov.sg/content/onemotoring/home.html). JamLah remembers your preferred view for each checkpoint. Direction links open Google Maps. The main views show [Jalanow](https://www.jalanow.com/johor-singapore-live-traffic-cam.htm) driving estimates in both directions when available. Check the image timestamp. Actual immigration waits vary. Estimates are read from timestamped images and expire after 30 minutes. The LTA images refresh independently.
 - **Weather** — Compare Singapore’s station averages and general forecast with [Open-Meteo](https://open-meteo.com/) conditions for Johor Bahru. Use the [Singapore radar](https://www.weather.gov.sg/weather-rain-area-50km/) to replay the last two hours in five-minute steps.
-- **Exchange rates** — Each row shows the value of one unit of SGD, MYR or USD. JamLah uses [SGD/MYR](https://www.google.com/finance/quote/SGD-MYR) and [USD/MYR](https://www.google.com/finance/quote/USD-MYR) from Google Finance to calculate the other pairs. These are indicative rates. Banks and shops may offer different prices.
+- **Exchange rates** — The table shows SGD to MYR and its reciprocal using the indicative [Google Finance quote](https://www.google.com/finance/quote/SGD-MYR). Banks and shops may offer different prices.
 - **Appearance** — The dashboard follows your device theme until you choose Light or Dark.
 
 ## Data updates
@@ -17,13 +17,14 @@ GitHub Actions schedules the Singapore weather report four times an hour. Runs c
 
 ## Run locally
 
-Use Python 3.12 from the repository root.
+Use Python 3.12 from the repository root. Install Tesseract OCR with English data for the optional crossing time collector.
 
 ```sh
 python3 -m venv .venv
 . .venv/bin/activate
 python -m pip install -r requirements.txt
 python rain_watch.py
+python crossing.py
 python -m http.server 3000 --directory docs
 ```
 

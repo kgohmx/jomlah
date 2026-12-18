@@ -151,9 +151,9 @@
     timeZone:'Asia/Singapore',day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'
   });
   const interval = 12 * 3600;
-  async function readRate(code) {
+  async function readRate() {
     try {
-      const response = await fetch(code + '-myr.json', {cache:'no-store'});
+      const response = await fetch('sgd-myr.json', {cache:'no-store'});
       if (!response.ok) return null;
       const data = await response.json();
       if (data.rate > 0 && data.checked && data.quoted) return data;
@@ -164,22 +164,17 @@
   async function update() {
     if (Date.now() < next) return;
     next = Date.now() + 900000;
-    const [sgd,usd] = await Promise.all(['sgd','usd'].map(readRate));
-    const prices = {sgd:sgd?.rate, usd:usd?.rate, myr:1};
-    document.querySelectorAll('#fx td b').forEach(cell => {
-      const [base,target] = cell.id.split('-');
-      const price = prices[base] / prices[target];
-      cell.textContent = Number.isFinite(price) ? price.toFixed(base === 'sgd' && target === 'myr' ? 4 : 2) : '—';
-    });
-    const quotes = [sgd,usd].filter(Boolean);
-    if (!quotes.length) {
+    const quote = await readRate();
+    document.getElementById('sgd-myr').textContent = quote ? quote.rate.toFixed(4) : '—';
+    document.getElementById('myr-sgd').textContent = quote ? (1 / quote.rate).toFixed(4) : '—';
+    if (!quote) {
       caption.textContent = 'Rates unavailable';
     } else {
-      const oldest = Math.min(...quotes.map(q => q.quoted));
-      const due = (Math.min(...quotes.map(q => q.checked)) + interval) * 1000;
+      const oldest = quote.quoted;
+      const due = (quote.checked + interval) * 1000;
       const delayed = Date.now() >= due || Date.now() > (oldest + interval) * 1000;
       caption.textContent = (delayed ? 'Older quote · ' : 'As of ') + clock.format(oldest*1000) + ' SGT';
-      if (quotes.length === 2 && due > Date.now()) next = due;
+      if (due > Date.now()) next = due;
     }
     setTimeout(update, Math.max(1000, next - Date.now()));
   }

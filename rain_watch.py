@@ -185,8 +185,7 @@ def log_run(areas, gauges, forecast_time, rainfall_time):
 
 
 def build_report(lightning_count, outlook, avg_temp, avg_humidity):
-    for base in ("SGD", "USD"):
-        refresh_google(Path(REPORT_PATH).with_name(f"{base.lower()}-myr.json"), base)
+    refresh_google(Path(REPORT_PATH).with_name("sgd-myr.json"))
     template = Path(__file__).with_name("dashboard.html").read_text(encoding="utf-8")
     html = template.format(
         icon=icon_for(outlook["forecast"]) if outlook else "",
