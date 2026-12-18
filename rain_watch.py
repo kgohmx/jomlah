@@ -1,5 +1,5 @@
 """
-JamLah — NEA 2-hour forecast vs real rain-gauge readings, with checkpoint cameras.
+JomLah — NEA 2-hour forecast vs real rain-gauge readings, with checkpoint cameras.
 Run with: pip install requests && python rain_watch.py
 """
 
