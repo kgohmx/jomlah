@@ -99,7 +99,7 @@ function show(list) {
   } else update();
 }
 
-const capacity = {SEA:'Seats', SDA:'Standing', LSD:'Limited'};
+const capacity = {SEA:'Seats available', SDA:'Standing room', LSD:'Limited standing room'};
 async function arrivals({stop, note, content}) {
   note.textContent = 'Checking arrivals…';
   try {
@@ -121,9 +121,15 @@ async function arrivals({stop, note, content}) {
       const destination = service.next?.destination_code;
       if (destination) add(heading, 'span', 'To ' + (stops.find(s => s.code === destination)?.name || destination));
       for (const bus of [service.next, service.next2, service.next3]) {
-        const minutes = Math.floor((Date.parse(bus?.time) - Date.now()) / 60000);
-        const cell = add(row, 'td', !(minutes >= -1) ? '—' : minutes < 1 ? 'Due' : minutes);
-        if (minutes >= -1 && capacity[bus.load]) add(cell, 'span', capacity[bus.load]);
+        const remaining = Number.isFinite(bus?.duration_ms) ? bus.duration_ms : Date.parse(bus?.time) - Date.now();
+        const minutes = Math.floor(remaining / 60000);
+        const cell = add(row, 'td');
+        if (!Number.isFinite(minutes) || minutes < -1) {
+          cell.textContent = '—';
+          continue;
+        }
+        add(cell, 'strong', minutes < 1 ? 'Due' : minutes + ' min');
+        if (capacity[bus.load]) add(cell, 'span', capacity[bus.load]);
       }
     }
   } catch {
