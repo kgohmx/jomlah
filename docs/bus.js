@@ -78,6 +78,7 @@ function chooseStop(stop) {
 }
 
 function clearSelection() {
+  vehicles.close();
   version++;
   clearTimeout(timer);
   selection = [];
@@ -171,7 +172,8 @@ async function arrivals({stop, note, content}) {
     table.setAttribute('aria-label', stop.name + ' arrivals in minutes');
     for (const service of services) {
       const row = add(table, 'tr');
-      const heading = add(row, 'th', service.no);
+      const heading = add(row, 'th');
+      vehicles.button(heading, service.no, stop);
       heading.scope = 'row';
       const destination = service.next?.destination_code;
       if (destination) add(heading, 'span', 'To ' + (stops.find(s => s.code === destination)?.name || destination));

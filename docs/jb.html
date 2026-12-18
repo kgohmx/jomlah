@@ -1,0 +1,38 @@
+﻿<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Johor Bahru buses · JomLah</title>
+<script src="theme.js"></script>
+<link rel="stylesheet" href="dashboard.css?v=8">
+<style>
+body{max-width:780px}
+main{display:block}
+section{margin-bottom:16px}
+input{width:100%;padding:12px;font:inherit;border-radius:9px;border:1px solid var(--border);background:var(--page);color:inherit;margin-top:8px}
+#locate{background:var(--active);color:var(--ink)}
+#matches button{display:block;text-align:left;width:100%;margin-top:6px}
+p,small{color:var(--muted)} h2{font-size:18px} article{border-top:1px solid var(--border);padding:10px 0} strong{display:block;margin-top:6px}</style>
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin="">
+<script defer src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script>
+<script defer src="https://cdn.jsdelivr.net/npm/protobufjs@7.5.5/dist/protobuf.min.js" integrity="sha256-vtBvZv55etcem9/2oG8V9GZwhVohe0Ysf+sgRO8Q7uw=" crossorigin=""></script>
+<script defer src="vehicles.js"></script>
+<script defer src="jb.js"></script></head>
+<body>
+<header><div><a href="./">← JomLah</a><h1>Johor Bahru buses</h1></div>
+<div><button data-mode="light">Light</button> <button data-mode="dark">Dark</button></div></header>
+<main>
+<section>
+<button id="locate" disabled>Use my location</button>
+<p>Find up to three BAS.MY Johor Bahru stops within 1 km. Your location stays on this device.</p>
+<label for="query">Search by stop name or code</label>
+<input id="query" type="search" placeholder="JB Sentral" disabled>
+<p id="status" role="status">Loading stops…</p>
+<div id="matches"></div>
+</section>
+<section><b>Scheduled arrivals · Live predictions unavailable</b>
+<p id="dates"></p>
+<div id="results"></div></section>
+<p>Vehicle positions adapted from <a href="https://developer.data.gov.my/realtime-api/gtfs-realtime">data.gov.my GTFS Realtime</a> · CC BY 4.0</p>
+<p>Adapted from <a href="https://developer.data.gov.my/realtime-api/gtfs-static">BAS.MY Johor Bahru via data.gov.my</a> · <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>. Other operators and cross-border services are outside this feed.</p>
+</main></body></html>

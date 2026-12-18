@@ -34,6 +34,13 @@ jobs:
           sudo apt-get install -y tesseract-ocr
           python crossing.py
 
+      - name: Refresh Johor Bahru timetable
+        continue-on-error: true
+        run: |
+          if [ "$(date -u +%H)" = 00 ] || [ "$GITHUB_EVENT_NAME" = workflow_dispatch ]; then
+            python jb.py
+          fi
+
       - name: Commit updated report and log
         run: |
           git config user.name "rain-watch-bot"
