@@ -232,8 +232,8 @@ def update_fuel_prices():
         sg_prices = []
         for row in sg_parser.rows:
             if row and row[0][0] == "td" and row[0][1] == "95":
-                sg_prices = [float(value) for tag, value in row[1:]
-                             if tag == "td" and re.search(r"[0-9]+\.[0-9]{2}", value)]
+                sg_prices = [float(match[0]) for tag, value in row[1:]
+                             if tag == "td" and (match := re.findall(r"[0-9]+\.[0-9]{2}", value))]
                 break
         my_page = requests.get("https://www.motorist.my/petrol-prices", timeout=15,
                                headers={"User-Agent": "Mozilla/5.0"})
