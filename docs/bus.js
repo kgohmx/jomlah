@@ -42,8 +42,8 @@ function initMap() {
   byId('map').hidden = false;
   map = L.map('map', {minZoom:11, maxZoom:19, preferCanvas:true,
     maxBounds:[[1.12,103.52],[1.52,104.12]]}).setView([1.293,103.852],16);
-  L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
-    attribution:'&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>'
+  L.tileLayer('https://www.onemap.gov.sg/maps/tiles/Grey_HD/{z}/{x}/{y}.png', {
+    minZoom:11, maxZoom:19, attribution:'<a href="https://www.onemap.gov.sg/">OneMap</a> &copy; Singapore Land Authority'
   }).addTo(map);
   markers = L.layerGroup().addTo(map);
   map.on('moveend', drawStops);
