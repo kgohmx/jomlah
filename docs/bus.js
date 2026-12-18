@@ -2,7 +2,7 @@
 const byId = id => document.getElementById(id);
 const query = byId('query'), locate = byId('locate'), refresh = byId('refresh');
 const statusLine = byId('status'), results = byId('results'), matches = byId('matches');
-let stops, selection = [], version = 0, timer, limited = false;
+let stops, selection = [], version = 0, timer, limited = false, pendingLocation = false;
 
 function add(parent, tag, text = '') {
   const element = document.createElement(tag);
@@ -21,8 +21,10 @@ async function loadStops() {
     stops = Object.entries(await response.json()).map(([code, [lng, lat, name, road]]) =>
       ({code, lng, lat, name, road}));
     if (!stops.length) throw Error();
-    query.disabled = locate.disabled = false;
+    query.disabled = false;
+    locate.disabled = false;
     statusLine.textContent = 'Choose location or search by stop.';
+    if (pendingLocation) locate.click();
   } catch {
     statusLine.textContent = 'Cannot load stops. Check your connection and retry.';
     byId('retry').hidden = false;
@@ -40,6 +42,7 @@ function clearSelection() {
 }
 
 query.oninput = () => {
+  pendingLocation = false;
   clearSelection();
   const term = query.value.trim().toLowerCase();
   const found = term ? stops.filter(s =>
@@ -68,6 +71,12 @@ locate.onclick = () => {
       'Location unavailable. Try again on HTTPS') + ' or search above.';
   }
   if (!navigator.geolocation) return failed();
+  if (!stops) {
+    pendingLocation = true;
+    locate.disabled = true;
+    statusLine.textContent = 'Loading stops first… your browser will then ask for location.';
+    return;
+  }
   locate.disabled = true;
   statusLine.textContent = 'Finding nearby stops…';
   navigator.geolocation.getCurrentPosition(({coords}) => {
@@ -79,7 +88,10 @@ locate.onclick = () => {
     statusLine.textContent = nearby.length ? 'Nearby · Straight-line distances · GPS accuracy ±' +
       Math.round(coords.accuracy) + ' m' : 'No stops within 1 km. Search above or retry location.';
     if (nearby.length) show(nearby);
-  }, failed, {timeout: 12000, enableHighAccuracy: true});
+  }, error => {
+    failed(error);
+    if (error?.code === 1) byId('location-help').textContent = 'Location access is blocked. Allow location for this site in your browser or phone settings, then tap Use my location again. You can search for a stop below.';
+  }, {timeout: 20000, maximumAge: 60000, enableHighAccuracy: false});
 };
 
 function show(list) {

@@ -79,7 +79,7 @@ def collect(frames=None):
                 history[camera,entry['time']] = entry
         except (requests.RequestException, OSError, ValueError, subprocess.SubprocessError) as error:
             print('Estimate unavailable',camera,error)
-    path.write_text(json.dumps(sorted(history.values(),key=lambda row:row['time']))+'\n')
+    path.write_text(json.dumps(sorted(history.values(),key=lambda row:row['time']))+'\n', encoding='utf-8')
 
 
 if __name__ == '__main__':

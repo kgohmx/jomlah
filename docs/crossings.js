@@ -2,6 +2,7 @@
   const clock = new Intl.DateTimeFormat('en-GB', {hour:'2-digit', minute:'2-digit', timeZone:'Asia/Singapore'});
   const ids = ['2701','4703'];
   let rows = [];
+  let checked = 0;
   function draw() {
     const now = Date.now()/1000;
     document.querySelectorAll('.eta').forEach((box,i) => {
@@ -20,7 +21,7 @@
             stamp.textContent = clock.format(latest.time * 1000);
             line.append(stamp);
           } else {
-            line.append(' · unavailable');
+            line.append(' · ' + (checked ? 'stale' : 'loading'));
           }
           badge.append(line);
         }
@@ -31,7 +32,7 @@
   async function refresh() {
     try {
       const response = await fetch('crossings.json',{cache:'no-store'});
-      if (response.ok) rows = await response.json();
+      if (response.ok) { rows = await response.json(); checked = Date.now(); }
     } catch { // Keep the previous observations until they expire.
     } finally { draw(); }
   }

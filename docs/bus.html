@@ -24,8 +24,8 @@ h2{margin:4px 0}
 <div><button data-mode="light">Light</button> <button data-mode="dark">Dark</button></div></header>
 <main>
 <section>
-<div class="row"><button id="locate" disabled>Use my location</button><button id="refresh" hidden>Refresh arrivals</button></div>
-<p>Find the three closest stops within 1 km. Coordinates stay on this device. Only stop codes go to ArriveLah.</p>
+<div class="row"><button id="locate">Use my location</button><button id="refresh" hidden>Refresh arrivals</button></div>
+<p id="location-help">Tap “Use my location” and allow your browser’s location request. Nearby stops load after the stop list. Coordinates stay on this device.</p>
 <label for="query">Search all stops</label>
 <input type="search" id="query" placeholder="Stop code, name or road" disabled>
 <p role="status" id="status">Loading Singapore stops…</p>

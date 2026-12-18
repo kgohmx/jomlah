@@ -124,4 +124,6 @@ td b{font-weight:500}
 .eta b{font-size:1.22em}
 .eta span{color:#cce5ff}
 .eta time{font-size:11px;font-weight:400;color:#d0dfed}
+.fuel table{font-size:13px}
+.fuel th{width:auto}
 @container(max-width:540px){.eta div{padding:4px 7px;font-size:clamp(10px,3.3cqw,14px)}.eta time{font-size:10px}.eta b,.eta span{gap:5px}}

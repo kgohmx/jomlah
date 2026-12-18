@@ -5,6 +5,8 @@ Run with: pip install requests && python rain_watch.py
 
 import csv
 import os
+import json
+import re
 from datetime import datetime, timedelta, timezone
 
 from html import escape
@@ -186,6 +188,7 @@ def log_run(areas, gauges, forecast_time, rainfall_time):
 
 def build_report(lightning_count, outlook, avg_temp, avg_humidity):
     refresh_google(Path(REPORT_PATH).with_name("sgd-myr.json"))
+    update_fuel_prices()
     template = Path(__file__).with_name("dashboard.html").read_text(encoding="utf-8")
     html = template.format(
         icon=icon_for(outlook["forecast"]) if outlook else "",
@@ -198,6 +201,60 @@ def build_report(lightning_count, outlook, avg_temp, avg_humidity):
     )
     Path(REPORT_PATH).parent.mkdir(parents=True, exist_ok=True)
     Path(REPORT_PATH).write_text(html, encoding="utf-8")
+
+
+def update_fuel_prices():
+    """Cache latest Singapore RON95 and Malaysia RON97 pump prices."""
+    path = Path(REPORT_PATH).with_name("fuel-prices.json")
+    try:
+        page = requests.get("https://carma.sg/tools/petrol-prices", timeout=15)
+        page.raise_for_status()
+        # Parse the semantic table rows. The summary markup and prose can change
+        # independently of the grade/price cells used for the comparison.
+        from html.parser import HTMLParser
+
+        class PriceRows(HTMLParser):
+            def __init__(self):
+                super().__init__()
+                self.rows, self.row, self.cell, self.parts = [], None, None, []
+            def handle_starttag(self, tag, attrs):
+                if tag == "tr": self.row = []
+                elif tag in ("th", "td") and self.row is not None: self.cell, self.parts = tag, []
+            def handle_data(self, data):
+                if self.cell is not None: self.parts.append(data)
+            def handle_endtag(self, tag):
+                if tag == self.cell:
+                    self.row.append((self.cell, " ".join(self.parts).strip()))
+                    self.cell, self.parts = None, []
+                elif tag == "tr" and self.row is not None:
+                    self.rows.append(self.row)
+                    self.row = None
+        parser = PriceRows()
+        parser.feed(page.text)
+        parsed = {}
+        for row in parser.rows:
+            if not row or row[0][0] != "th": continue
+            grade = re.fullmatch(r"RON\s*(95|97)", row[0][1], re.I)
+            prices = [re.fullmatch(r"([0-9]+\.[0-9]{2})", value) for tag, value in row[1:] if tag == "td"]
+            prices = [float(value[1]) for value in prices if value]
+            if grade and len(prices) >= 2:
+                parsed[grade[1]] = (prices[0], prices[1])
+        rates = json.loads(Path(REPORT_PATH).with_name("sgd-myr.json").read_text())
+        if "95" not in parsed or "97" not in parsed or rates["rate"] <= 0:
+            raise ValueError("Petrol price data format changed")
+        # Carma's tables have a fixed grade-specific shape. The RON95 row lists
+        # SG operator prices. Malaysia's RON97 row gives MYR then converted SGD.
+        singapore_sgd = min(parsed["95"])
+        malaysia_myr = parsed["97"][0]
+        checked = int(datetime.now(timezone.utc).timestamp())
+        malaysia_sgd = parsed["97"][1]
+        data = {"checked": checked, "source": "Carma", "prices": [
+            {"label": "Singapore RON 95", "currency": "S$", "price": singapore_sgd},
+            {"label": "Malaysia RON 97", "currency": "RM", "price": malaysia_myr}],
+            "exchange_sgd_myr": rates["rate"], "malaysia_sgd": malaysia_sgd}
+        path.write_text(json.dumps(data) + "\n", encoding="utf-8")
+    except (requests.RequestException, OSError, ValueError, KeyError) as error:
+        print("Keeping last fuel prices:", error)
 
 
 def main():
