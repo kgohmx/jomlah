@@ -5,6 +5,7 @@
 <title>Singapore buses · JomLah</title>
 <script src="theme.js"></script>
 <link rel="stylesheet" href="dashboard.css?v=8">
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin="">
 <style>
 body{max-width:780px}
 main{display:block}
@@ -12,6 +13,8 @@ section{margin-bottom:16px}
 input{width:100%;padding:12px;font:inherit;border-radius:9px;border:1px solid var(--border);background:var(--page);color:inherit;margin-top:8px}
 #locate{background:var(--active);color:var(--ink)}
 #matches button{display:block;text-align:left;width:100%;margin-top:6px}
+#map{height:clamp(240px,38vh,380px);border-radius:10px;isolation:isolate}
+#map .leaflet-tooltip{white-space:normal;width:max-content;max-width:180px}
 p,th span{color:var(--muted);font-size:13px;font-weight:400}
 th span{display:block}
 td{white-space:nowrap}
@@ -25,19 +28,22 @@ th{width:42%;font-size:18px}
 td{width:19%;vertical-align:top;font-weight:700}
 h2{margin:4px 0}
 </style>
-<script defer src="bus.js?v=3"></script></head>
+<script defer src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script>
+<script defer src="bus.js?v=4"></script></head>
 <body>
 <header><div><a href="./">← JomLah</a><h1>Singapore buses</h1></div>
 <div><button data-mode="light">Light</button> <button data-mode="dark">Dark</button></div></header>
 <main>
 <section>
 <div class="row"><button id="locate" disabled>Use my location</button><button id="refresh" hidden>Refresh arrivals</button></div>
-<p>Find the three closest stops within 1 km. Coordinates stay on this device. Only stop codes go to ArriveLah.</p>
+<p>Find the three closest stops within 1 km. OpenStreetMap receives the map area you view. ArriveLah receives stop codes.</p>
 <label for="query">Search all stops</label>
 <input type="search" id="query" placeholder="Stop code, name or road" disabled>
 <p role="status" id="status">Loading Singapore stops…</p>
 <button id="retry" hidden>Retry loading stops</button>
 <div id="matches"></div>
+<p id="map-help" hidden></p>
+<div id="map" aria-label="Singapore bus stops" hidden></div>
 </section>
 <p id="legend" hidden></p>
 <div id="results"></div>

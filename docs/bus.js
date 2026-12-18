@@ -26,13 +26,62 @@ async function loadStops() {
   } catch {
     statusLine.textContent = 'Cannot load stops. Check your connection and retry.';
     byId('retry').hidden = false;
+    return;
   }
+  initMap();
+}
+
+let map, markers;
+function initMap() {
+  const help = byId('map-help');
+  help.hidden = false;
+  if (!window.L) {
+    help.textContent = 'Map unavailable. Search above to select a stop.';
+    return;
+  }
+  byId('map').hidden = false;
+  map = L.map('map', {minZoom:11, maxZoom:19, preferCanvas:true,
+    maxBounds:[[1.12,103.52],[1.52,104.12]]}).setView([1.293,103.852],16);
+  L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
+    attribution:'&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>'
+  }).addTo(map);
+  markers = L.layerGroup().addTo(map);
+  map.on('moveend', drawStops);
+  drawStops();
+}
+
+function drawStops() {
+  if (!map) return;
+  markers.clearLayers();
+  const zoom = map.getZoom();
+  byId('map-help').textContent = zoom < 14 ? 'Zoom in to see bus stops.' :
+    'Move the map and tap a blue stop for arrivals below. Orange marks your selection.';
+  const bounds = map.getBounds().pad(0.1);
+  for (const stop of stops) {
+    const point = [stop.lat, stop.lng];
+    const selected = selection.some(item => item.stop.code === stop.code);
+    if ((!selected && zoom < 14) || !bounds.contains(point)) continue;
+    const label = document.createElement('b');
+    label.textContent = stop.code + ' · ' + stop.name;
+    L.circleMarker(point, {radius:selected ? 11 : zoom >= 16 ? 8 : 5,
+      color:'#fff', weight:2, fillColor:selected ? '#d94d00' : '#145abe', fillOpacity:1})
+      .addTo(markers).bindTooltip(label, {direction:'top', offset:[0,-8], permanent:selected && selection.length === 1})
+      .on('click', () => chooseStop(stop));
+  }
+}
+
+function chooseStop(stop) {
+  query.value = stop.code;
+  clearSelection();
+  statusLine.textContent = 'Selected ' + stop.code + ' · ' + stop.name;
+  show([stop]);
 }
 
 function clearSelection() {
   version++;
   clearTimeout(timer);
   selection = [];
+  drawStops();
   results.replaceChildren();
   byId('legend').hidden = true;
   matches.replaceChildren();
@@ -49,12 +98,7 @@ query.oninput = () => {
     !found.length ? 'No matching stops. Try another road or code.' :
     found.length > 10 ? 'First 10 matches. Type more to narrow the list.' : 'Choose a stop.';
   for (const stop of found.slice(0, 10)) {
-    add(matches, 'button', stop.code + ' · ' + stop.name + ' · ' + stop.road).onclick = () => {
-      query.value = stop.code;
-      clearSelection();
-      statusLine.textContent = 'Selected stop';
-      show([stop]);
-    };
+    add(matches, 'button', stop.code + ' · ' + stop.name + ' · ' + stop.road).onclick = () => chooseStop(stop);
   }
 };
 
@@ -94,6 +138,10 @@ function show(list) {
     note.setAttribute('role', 'status');
     return {stop, note, content: add(section, 'div')};
   });
+  if (map) {
+    map.fitBounds(list.map(s => [s.lat,s.lng]), {padding:[45,45], maxZoom:list.length === 1 ? Math.max(17,map.getZoom()) : 17, animate:false});
+    drawStops();
+  }
   refresh.hidden = false;
   if (limited) {
     refresh.disabled = false;
