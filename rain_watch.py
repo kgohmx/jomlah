@@ -207,16 +207,10 @@ def update_fuel_prices():
     """Cache latest Singapore RON95 and Malaysia RON97 pump prices."""
     path = Path(REPORT_PATH).with_name("fuel-prices.json")
     try:
-        page = requests.get("https://carma.sg/tools/petrol-prices", timeout=15)
-        page.raise_for_status()
-        # Parse the semantic table rows. The summary markup and prose can change
-        # independently of the grade/price cells used for the comparison.
-        page = requests.get("https://www.motorist.sg/petrol-prices", timeout=15,
-                            headers={"User-Agent": "Mozilla/5.0 JomLah/1.0"})
-        page.raise_for_status()
-        # Parse the two Motorist fuel tables by grade labels.
         from html.parser import HTMLParser
 
+        page = requests.get("https://www.motorist.sg/petrol-prices", timeout=15, headers={"User-Agent": "Mozilla/5.0 JomLah/1.0"})
+        page.raise_for_status()
         class PriceRows(HTMLParser):
             def __init__(self):
                 super().__init__()
@@ -233,23 +227,6 @@ def update_fuel_prices():
                 elif tag == "tr" and self.row is not None:
                     self.rows.append(self.row)
                     self.row = None
-        parser = PriceRows()
-        parser.feed(page.text)
-        parsed = {}
-        for row in parser.rows:
-            if not row or row[0][0] != "th": continue
-            grade = re.fullmatch(r"RON\s*(95|97)", row[0][1], re.I)
-            prices = [re.fullmatch(r"([0-9]+\.[0-9]{2})", value) for tag, value in row[1:] if tag == "td"]
-            prices = [float(value[1]) for value in prices if value]
-            if grade and len(prices) >= 2:
-                parsed[grade[1]] = (prices[0], prices[1])
-        rates = json.loads(Path(REPORT_PATH).with_name("sgd-myr.json").read_text())
-        if "95" not in parsed or "97" not in parsed or rates["rate"] <= 0:
-            raise ValueError("Petrol price data format changed")
-        # Carma's tables have a fixed grade-specific shape. The RON95 row lists
-        # SG operator prices. Malaysia's RON97 row gives MYR then converted SGD.
-        singapore_sgd = min(parsed["95"])
-        malaysia_myr = parsed["97"][0]
         sg_parser = PriceRows()
         sg_parser.feed(page.text)
         sg_prices = []
@@ -277,7 +254,7 @@ def update_fuel_prices():
         singapore_sgd = min(sg_prices)
         checked = int(datetime.now(timezone.utc).timestamp())
 
-        data = {"checked": checked, "source": "Carsnap and Carma", "prices": [
+        data = {"checked": checked, "source": "Motorist", "prices": [
             {"label": "Singapore RON 95", "currency": "S$", "price": singapore_sgd},
             {"label": "Malaysia RON 97", "currency": "RM", "price": malaysia_myr}],
             "exchange_sgd_myr": rates["rate"], "malaysia_sgd": malaysia_sgd}
