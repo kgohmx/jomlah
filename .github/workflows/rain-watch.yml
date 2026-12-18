@@ -1,8 +1,8 @@
-name: Rain Watch SG
+name: JamLah
 
 on:
   schedule:
-    # Every 30 minutes. GitHub may delay this slightly under load — that's normal.
+    # Every 15 minutes. GitHub may delay this slightly under load — that's normal.
     - cron: "7,22,37,52 * * * *"
   workflow_dispatch: {}   # lets you trigger a run manually from the Actions tab
 
@@ -24,7 +24,7 @@ jobs:
       - name: Install dependencies
         run: pip install -r requirements.txt
 
-      - name: Run rain watch script
+      - name: Generate JamLah dashboard
         run: python rain_watch.py
 
       - name: Commit updated report and log
@@ -32,5 +32,5 @@ jobs:
           git config user.name "rain-watch-bot"
           git config user.email "actions@users.noreply.github.com"
           git add docs/ data/rain_watch_log.csv
-          git diff --quiet --cached || git commit -m "Update rain watch report [skip ci]"
+          git diff --quiet --cached || git commit -m "Update JamLah dashboard [skip ci]"
           git push

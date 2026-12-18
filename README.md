@@ -1,14 +1,36 @@
-# Rain Watch SG
+# JamLah
 
-Compares NEA's 2-hour weather forecast against real rain-gauge readings for
-Singapore, on autopilot via GitHub Actions.
+[Open JamLah](https://kgohmx.github.io/rain-watch/) to check the Woodlands Causeway and Tuas Second Link before travelling between Singapore and Johor Bahru.
 
-## Setup
+## Plan a crossing
 
-1. Files already pushed: `rain_watch.py`, `requirements.txt`,
-   `.github/workflows/rain-watch.yml`
-2. Go to the **Actions** tab → **Rain Watch SG** → **Run workflow** to
-   trigger the first run manually (don't wait for the 30-min schedule)
-3. Settings → Pages → Source: **Deploy from a branch** → Branch: **main**,
-   folder: **/docs** → Save
-4. Dashboard goes live at `https://<your-username>.github.io/<repo-name>/`
+- **Traffic** — Switch between five timestamped [LTA cameras](https://onemotoring.lta.gov.sg/content/onemotoring/home.html). JamLah remembers your preferred view for each checkpoint. Direction links open Google Maps. Camera images show road conditions and cannot measure immigration waiting times.
+- **Weather** — Compare Singapore’s station averages and general forecast with [Open-Meteo](https://open-meteo.com/) conditions for Johor Bahru. Use the [Singapore radar](https://www.weather.gov.sg/weather-rain-area-50km/) to replay the last two hours in five-minute steps.
+- **Exchange rates** — Each row shows the value of one unit of SGD, MYR or USD. JamLah uses [SGD/MYR](https://www.google.com/finance/quote/SGD-MYR) and [USD/MYR](https://www.google.com/finance/quote/USD-MYR) from Google Finance to calculate the other pairs. These are indicative rates. Banks and shops may offer different prices.
+- **Appearance** — The dashboard follows your device theme until you choose Light or Dark.
+
+## Data updates
+
+Times are in Singapore and Malaysia local time (UTC+8). The browser checks cameras every two minutes, looks for the latest radar frame every minute and updates Johor Bahru weather every 15 minutes while visible.
+
+GitHub Actions schedules the Singapore weather report four times an hour. Runs can be delayed. The generator checks each currency quote after 12 hours and keeps the previous value if Google Finance is unavailable or its page format changes. Check the displayed timestamps before travelling.
+
+## Run locally
+
+Use Python 3.12 from the repository root.
+
+```sh
+python3 -m venv .venv
+. .venv/bin/activate
+python -m pip install -r requirements.txt
+python rain_watch.py
+python -m http.server 3000 --directory docs
+```
+
+Open [localhost:3000](http://localhost:3000/). To preview the last generated dashboard without updating the weather log, run just the server command.
+
+## Maintain the site
+
+Edit `dashboard.html` for the layout. The generator overwrites `docs/index.html` and appends weather observations to `data/rain_watch_log.csv`. The browser loads the styles and scripts from `docs/`. Currency extraction and caching live in `exchange.py`.
+
+GitHub Pages serves `/docs` on `main`. To regenerate the dashboard manually, open **Actions → JamLah → Run workflow**. The workflow needs write access to commit the generated files.
