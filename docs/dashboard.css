@@ -122,6 +122,8 @@ td b{font-weight:500}
 .cams:has([data-johor="top-right"]:not([hidden])) [data-destination="SG"],
 .cams:has([data-johor="bottom-left"]:not([hidden])) [data-destination="JB"]{bottom:4%;left:2%}
 .cams article:is([data-johor="top-right"],[data-johor="bottom-left"]) span{top:auto;bottom:7px}
+.cams article[data-camera] span.fallback{inset:0;display:grid;align-content:center;gap:8px;text-align:center;font-size:14px}
+.cams article span.fallback a{color:#95d9ff;text-decoration:underline}
 .eta b,.eta span{display:flex;align-items:center;justify-content:space-between;gap:10px}
 .eta b{font-size:1.22em}
 .eta span{color:#cce5ff}

@@ -118,24 +118,33 @@
     const button = el('refresh');
     if (button?.disabled) return;
     if (button) button.disabled = true;
-    let data = [];
+    let data;
     try {
       const response = await fetch('https://api.data.gov.sg/v1/transport/traffic-images',
         {cache:'no-store', signal:AbortSignal.timeout(12000)});
-      data = (await response.json()).items[0].cameras;
+      if (response.ok) data = (await response.json()).items[0].cameras;
     } catch { /* Show individual fallback messages below. */ }
     await Promise.all([...document.querySelectorAll('.cams article')].map(async card => {
       const caption = card.querySelector('span'), old = card.querySelector('img');
+      function fallback(message) {
+        old.hidden = true;
+        const link = document.createElement('a');
+        link.href = 'https://onemotoring.lta.gov.sg/content/onemotoring/home/driving/traffic_information/traffic-cameras.html';
+        link.textContent = 'View traffic cameras on OneMotoring';
+        caption.classList.add('fallback');
+        caption.replaceChildren(message, link);
+      }
       try {
         const camera = data.find(c => String(c.camera_id) === card.dataset.camera);
+        if (!camera) return fallback('Not available in data.gov.sg');
         const ms = Date.parse(camera.timestamp);
         const img = await load(camera.image);
+        caption.classList.remove('fallback');
         caption.textContent = label(ms) + delayed(ms);
         img.alt = old.alt;
         old.replaceWith(img);
       } catch {
-        old.hidden = true;
-        caption.textContent = 'Camera unavailable';
+        fallback('Could not load image from data.gov.sg');
       }
     }));
     if (button) button.disabled = false;
